@@ -1,0 +1,72 @@
+from pathlib import Path
+from html.parser import HTMLParser
+from collections import Counter
+from urllib.parse import urlsplit
+import json, xml.etree.ElementTree as ET
+
+ROOT=Path(__file__).resolve().parents[1]
+manifest=json.loads((ROOT/'build-manifest.json').read_text(encoding='utf-8'))
+class Parse(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.ids=[]; self.links=[]; self.assets=[]; self.h1=0; self.titles=[]; self.scripts=[]; self.json=False; self.buffer=''; self.main=False; self.main_text=''; self.foot=False; self.footer=''; self.canon=[]; self.description=False
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if 'id' in a:self.ids.append(a['id'])
+        if tag=='h1':self.h1+=1
+        if tag=='a':self.links.append(a.get('href',''))
+        if tag=='script' and 'src' in a:self.assets.append(a['src'])
+        if tag=='script' and a.get('type')=='application/ld+json':self.json=True; self.buffer=''
+        if tag=='meta' and a.get('name')=='description':self.description=bool(a.get('content'))
+        if tag=='link' and a.get('rel')=='canonical':self.canon.append(a['href'])
+        if tag=='link' and a.get('rel')=='stylesheet':self.assets.append(a['href'])
+        if tag=='main':self.main=True
+        if tag=='footer':self.foot=True
+    def handle_endtag(self,tag):
+        if tag=='script' and self.json:self.scripts.append(json.loads(self.buffer)); self.json=False
+        if tag=='main':self.main=False
+        if tag=='footer':self.foot=False
+    def handle_data(self,data):
+        if self.json:self.buffer+=data
+        if self.main:self.main_text+=data
+        if self.foot:self.footer+=data
+
+parsers={}
+for route in manifest['pages']:
+    path=ROOT/('index.html' if route=='/' else route.strip('/')+'/index.html')
+    content=path.read_text(encoding='utf-8')
+    p=Parse();p.feed(content);parsers[route]=p
+    assert p.h1==1,(route,'H1',p.h1)
+    assert all(n==1 for n in Counter(p.ids).values()),(route,'duplicate IDs')
+    assert p.canon==['https://koreaai-sinchon.com'+route],(route,'canonical')
+    assert p.description and p.scripts,(route,'metadata')
+    assert len(p.main_text)>40,(route,'missing static body')
+    assert '코리아AI아카데미' not in content,(route,'old brand')
+    assert '사업자등록번호' not in p.footer and '신촌점' not in p.footer,(route,'removed footer')
+    for src in p.assets:
+        u=urlsplit(src)
+        if not u.netloc:assert (ROOT/u.path.lstrip('/')).is_file(),(route,'missing asset',src)
+
+for route,p in parsers.items():
+    for link in p.links:
+        u=urlsplit(link)
+        if u.scheme or u.netloc:continue
+        dest=u.path or route
+        if dest=='/academy.html':continue
+        if dest in ['/rss.xml','/sitemap.xml']:assert (ROOT/dest[1:]).is_file();continue
+        assert dest in parsers,(route,'broken route',dest)
+        if u.fragment:assert u.fragment in parsers[dest].ids,(route,'missing fragment',dest,u.fragment)
+
+ns={'sm':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+sitemap=ET.parse(ROOT/'sitemap.xml')
+assert len(sitemap.findall('sm:url',ns))==len(parsers)
+feed=ET.parse(ROOT/'rss.xml')
+articles=json.loads((ROOT/'content/articles.json').read_text(encoding='utf-8'))
+assert len(feed.findall('./channel/item'))==len(articles)
+for a in articles:
+    route=f'/insights/{a["category"]}/{a["slug"]}/'
+    assert len(parsers[route].main_text)>1000
+    graph=parsers[route].scripts[0]['@graph']
+    assert any(x['@type']=='Article' for x in graph)
+    assert any(x['@type']=='BreadcrumbList' for x in graph)
+
+print(f'PASS: {len(parsers)} static pages; local links/fragments/assets, single H1, metadata/JSON-LD, renamed brand, removed footer, {len(articles)} complete articles, sitemap and RSS.')

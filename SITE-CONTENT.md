@@ -1,0 +1,41 @@
+# 넥스트빌드 홈페이지
+
+정적 HTML 웹사이트입니다. 관리자 페이지와 회원 인증 기능은 없습니다.
+
+## 보존한 기존 사이트
+
+- `academy.html`: 개편 전 첫 페이지 원본입니다. 기존 `css/style.css`, `js/main.js`, `js/content.js`, 인트로, 로드맵 효과, 데모와 연결됩니다.
+- GitHub 백업 브랜치: `backup/site-before-home-2026-12-14`.
+- 기존 홈페이지는 새 헤더의 `이동` 버튼으로 열립니다.
+
+## 콘텐츠 추가
+
+1. `content/articles.json`에 원고를 추가합니다. 기존 글의 `slug`, `category`, `title`, `description`, `course`, `visual`, `date`, `answer`, `sections`, `faq`, `sources` 형식을 사용합니다.
+2. `python tools/build_site.py`를 실행합니다. Python 표준 라이브러리만 사용합니다.
+3. `python tools/check_site.py`와 `node --check js/platform.js`, `node --check js/home.js`를 실행합니다.
+4. 생성된 HTML, `sitemap.xml`, `rss.xml`, `build-manifest.json`을 함께 커밋합니다.
+
+새 원고를 기준으로 독립 URL과 목록·분류 페이지·관련 글·사이트맵·RSS가 함께 생성됩니다. 기존 글 URL을 바꿀 때는 링크 변경과 이전 주소 보존을 별도로 검토합니다. 날짜는 실제 발행·수정 일자를 넣습니다.
+
+## 문의 기능
+
+- 전화: `tel:023138040`
+- 카카오톡: `https://open.kakao.com/o/sD28nP0h`
+- 상담 양식은 사용자 브라우저에서 메시지를 구성합니다. 서버 전송·저장·DB 수집 기능이 없습니다.
+- 이용자가 내용을 복사해 카카오톡으로 직접 전송해야 전달됩니다. 예약 접수·확정으로 표시하지 않습니다.
+- 실제 예약 접수/DB/알림을 운영하려면 승인된 서버 수신처와 개인정보 처리 정책을 별도로 연결해야 합니다.
+- 상담 입력값은 URL, 분석 이벤트, localStorage, 파일 또는 GitHub에 저장하지 않습니다.
+
+## 실제 자료가 필요한 항목
+
+- 과정별 확정 교습비·시간·정원·개설 일정 및 실제 등록 정보. 임의 수치를 작성하지 않았습니다.
+- 수강생 이야기와 프로젝트 원본·사진의 공개 동의. 현재 프로젝트 페이지는 교육용 샘플입니다.
+- 교육 운영에 관한 구체적인 보장(기술 반영 주기, 질문 응답 시간, 취업 지원 범위)은 확인 전 작성하지 않습니다.
+
+## 검색/분석 연동
+
+- 본문 정적 HTML, 페이지별 제목/설명/Canonical, Open Graph, Article/BreadcrumbList/Organization JSON-LD 적용.
+- `sitemap.xml`, `robots.txt`, `rss.xml` 포함.
+- Search Console 및 네이버 서치어드바이저 소유 확인 토큰은 제공받은 실제 값만 `<head>` 또는 인증 파일로 넣어야 합니다.
+- GA4 측정 ID는 제공되지 않아 분석 태그를 삽입하지 않았습니다. 연결 시 이름·연락처·자유 입력 내용을 이벤트로 전송하지 않습니다.
+- 검색 순위나 색인은 보장하지 않습니다.

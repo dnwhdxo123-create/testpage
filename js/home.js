@@ -42,7 +42,7 @@
   const counter = document.getElementById('project-count');
   const samples = ['새로운 아이디어를 정리해줘.', '나만의 학습 계획을 만들어줘.', '프로젝트 소개글을 작성해줘.'];
   let sample = 0;
-  create.addEventListener('click', () => {
+  if (create) create.addEventListener('click', () => {
     create.disabled = true;
     create.textContent = '만드는 중…';
     feedback.textContent = '';
