@@ -75,5 +75,6 @@ print(f'PASS: {len(parsers)} static pages; local links/fragments/assets, single 
 home=(ROOT/'index.html').read_text(encoding='utf-8')
 assert home.count('class="manuscript-placeholder"')==10
 assert 'id="latest-guides"' in home
-assert home.index('class="course-grid"') < home.index('id="latest-guides"') < home.index('class="story-home-grid"')
-print('PASS: no campus wording in new pages; ten empty manuscript slots between courses and stories.')
+assert home.index('class="stackon-hero"') < home.index('id="latest-guides"') < home.index('class="section-block problem-section"')
+assert '<h2 id="manuscript-title">교육 인사이트</h2>' in home
+print('PASS: no campus wording; ten empty education insight slots immediately between the hero and learning concerns.')

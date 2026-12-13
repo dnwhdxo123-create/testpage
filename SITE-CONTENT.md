@@ -10,7 +10,7 @@
 
 ## 콘텐츠 추가
 
-홈페이지 중간의 원고 공간은 `content/home-shelf.json`에서 관리합니다. `article_slugs`가 비어 있으면 원고 없이 10개의 빈 자리를 표시합니다. 원고를 추가한 뒤 해당 글의 `slug`를 이 목록에 넣으면 홈페이지에서 표시됩니다. 이미지는 게시물에 `thumbnail`과 `thumbnail_alt`를 함께 넣어 지정할 수 있습니다. 지점별 안내는 특정 지역으로 한정하지 않으며, 현재 연결된 도메인과 별도로 관리합니다.
+첫 배너 바로 아래의 교육 인사이트 원고 공간은 `content/home-shelf.json`에서 관리합니다. `article_slugs`가 비어 있으면 원고 없이 10개의 빈 자리를 표시합니다. 원고를 추가한 뒤 해당 글의 `slug`를 이 목록에 넣으면 홈페이지에서 표시됩니다. 이미지는 게시물에 `thumbnail`과 `thumbnail_alt`를 함께 넣어 지정할 수 있습니다. 지점별 안내는 특정 지역으로 한정하지 않으며, 현재 연결된 도메인과 별도로 관리합니다.
 
 1. `content/articles.json`에 원고를 추가합니다. 기존 글의 `slug`, `category`, `title`, `description`, `course`, `visual`, `date`, `answer`, `sections`, `faq`, `sources` 형식을 사용합니다.
 2. `python tools/build_site.py`를 실행합니다. Python 표준 라이브러리만 사용합니다.
