@@ -42,6 +42,7 @@ for route in manifest['pages']:
     assert len(p.main_text)>40,(route,'missing static body')
     assert all(old not in content for old in ['코리아AI아카데미','넥스트빌드','NEXT BUILD']),(route,'old brand')
     assert 'STACKON.' in content,(route,'missing brand')
+    assert '신촌' not in content and 'SINCHON' not in content,(route,'campus-specific wording')
     assert '사업자등록번호' not in p.footer and '신촌점' not in p.footer,(route,'removed footer')
     for src in p.assets:
         u=urlsplit(src)
@@ -71,3 +72,8 @@ for a in articles:
     assert any(x['@type']=='BreadcrumbList' for x in graph)
 
 print(f'PASS: {len(parsers)} static pages; local links/fragments/assets, single H1, metadata/JSON-LD, renamed brand, removed footer, {len(articles)} complete articles, sitemap and RSS.')
+home=(ROOT/'index.html').read_text(encoding='utf-8')
+assert home.count('class="manuscript-placeholder"')==10
+assert 'id="latest-guides"' in home
+assert home.index('class="course-grid"') < home.index('id="latest-guides"') < home.index('class="story-home-grid"')
+print('PASS: no campus wording in new pages; ten empty manuscript slots between courses and stories.')
