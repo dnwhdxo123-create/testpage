@@ -2,14 +2,15 @@
 from pathlib import Path
 from html import escape as e
 from urllib.parse import quote
-from email.utils import formatdate
+from email.utils import format_datetime
+from datetime import datetime, timezone, timedelta
 import json, re, shutil
 from xml.sax.saxutils import escape as xe
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = 'https://koreaai-sinchon.com'
 DATE = '2026-12-14'
-VERSION = '20261214-4'
+VERSION = '20261214-5'
 KAKAO = 'https://open.kakao.com/o/sD28nP0h'
 PHOTO = 'https://ldb-phinf.pstatic.net/20190907_116/1567836397905e9Fhg_JPEG/1mLR3jFTRXXKLYyqhCiCJyOl.jpg'
 ARTICLES = json.loads((ROOT/'content/articles.json').read_text(encoding='utf-8'))
@@ -180,7 +181,9 @@ page('/privacy/','이용자 정보 안내','넥스트빌드 홈페이지의 상�
 urls=''.join(f'<url><loc>{xe(DOMAIN+p)}</loc><lastmod>{DATE}</lastmod></url>' for p in PAGES)
 (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls+'</urlset>',encoding='utf-8')
 (ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n',encoding='utf-8')
-rss=''.join(f'<item><title>{xe(a["title"])}</title><link>{DOMAIN+art_url(a)}</link><guid isPermaLink="true">{DOMAIN+art_url(a)}</guid><description>{xe(a["description"])}</description><pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate></item>' for a in ARTICLES)
+def rss_date(value):
+    return format_datetime(datetime.fromisoformat(value).replace(hour=9,tzinfo=timezone(timedelta(hours=9))).astimezone(timezone.utc),usegmt=True)
+rss=''.join(f'<item><title>{xe(a["title"])}</title><link>{DOMAIN+art_url(a)}</link><guid isPermaLink="true">{DOMAIN+art_url(a)}</guid><description>{xe(a["description"])}</description><pubDate>{rss_date(a["date"])}</pubDate></item>' for a in ARTICLES)
 (ROOT/'rss.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>코리아AI아카데미 IT 인사이트</title><link>'+DOMAIN+'/insights/</link><description>IT 기술과 학습 방향을 연결하는 교육 인사이트</description><language>ko-KR</language>'+rss+'</channel></rss>',encoding='utf-8')
 (ROOT/'build-manifest.json').write_text(json.dumps({'date':DATE,'pages':list(PAGES)},ensure_ascii=False,indent=2),encoding='utf-8')
 print(f'Built {len(PAGES)} pages, {len(ARTICLES)} articles, sitemap and RSS.')
