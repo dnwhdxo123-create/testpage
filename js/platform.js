@@ -49,6 +49,12 @@
     if (empty) empty.hidden = visible > 0;
   });
 
+  const finder = document.getElementById('finder-course');
+  if (finder) finder.addEventListener('change', () => {
+    const allowed = ['python-vibe-coding','fullstack-development','data-analysis','cloud-security','certification'];
+    const url = allowed.includes(finder.value) ? `/courses/${finder.value}/` : '/consultation/?course=undecided';
+    document.getElementById('finder-link').setAttribute('href', url);
+  });
   const form = document.getElementById('consult-form');
   if (form) {
     const course = document.getElementById('consult-course');
@@ -69,7 +75,7 @@
         status.textContent = '연락처를 다시 확인해주세요.';
         document.getElementById('consult-phone').focus(); return;
       }
-      message.value = ['[넥스트빌드 방문 상담 문의]',`이름: ${String(data.get('name')).trim()}`,`연락처: ${String(data.get('phone')).trim()}`,`관심 분야: ${course.selectedOptions[0].textContent}`,`교육 목적: ${data.get('goal')}`,`방문 희망일: ${data.get('date') || '일정 협의'}`,`현재 경험과 문의: ${String(data.get('note')).trim() || '상담 시 안내받고 싶습니다.'}`,'가능한 방문 일정을 확인 부탁드립니다.'].join('\n');
+      message.value = ['[STACKON. 스택온 방문 상담 문의]',`이름: ${String(data.get('name')).trim()}`,`연락처: ${String(data.get('phone')).trim()}`,`관심 분야: ${course.selectedOptions[0].textContent}`,`교육 목적: ${data.get('goal')}`,`방문 희망일: ${data.get('date') || '일정 협의'}`,`현재 경험과 문의: ${String(data.get('note')).trim() || '상담 시 안내받고 싶습니다.'}`,'가능한 방문 일정을 확인 부탁드립니다.'].join('\n');
       result.hidden = false;
       status.textContent = '메시지를 준비했어요. 아래 내용을 복사해 카카오톡으로 직접 전달해주세요.';
       result.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'center'});

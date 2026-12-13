@@ -40,7 +40,8 @@ for route in manifest['pages']:
     assert p.canon==['https://koreaai-sinchon.com'+route],(route,'canonical')
     assert p.description and p.scripts,(route,'metadata')
     assert len(p.main_text)>40,(route,'missing static body')
-    assert '코리아AI아카데미' not in content,(route,'old brand')
+    assert all(old not in content for old in ['코리아AI아카데미','넥스트빌드','NEXT BUILD']),(route,'old brand')
+    assert 'STACKON.' in content,(route,'missing brand')
     assert '사업자등록번호' not in p.footer and '신촌점' not in p.footer,(route,'removed footer')
     for src in p.assets:
         u=urlsplit(src)
