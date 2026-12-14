@@ -80,8 +80,16 @@ assert '<h2 id="manuscript-title">교육 인사이트</h2>' in home
 print('PASS: no campus wording; ten empty education insight slots immediately between the hero and learning concerns.')
 consult=(ROOT/'consultation/index.html').read_text(encoding='utf-8')
 assert '개인정보 수집·이용 동의' in consult and '광고 유입 분석 동의' in consult
-assert 'Google' not in consult and '스프레드시트' not in consult and '저장 위치' not in consult
+assert 'Google 스프레드시트' not in consult and '스프레드시트' not in consult and '저장 위치' not in consult
 assert consult.index('/js/consultation-store.js') < consult.index('/js/platform.js')
 assert 'id="required-consent" type="checkbox" required' in consult
 assert 'id="ads-consent" type="checkbox" name="adsConsent"' in consult
 print('PASS: required/optional consent separation, storage module order, and no storage-provider/location wording.')
+
+for route in manifest['pages']:
+    html=(ROOT/('index.html' if route=='/' else route.strip('/')+'/index.html')).read_text(encoding='utf-8')
+    assert html.count('/js/analytics.js?')==1
+    assert html.count('id="analytics-choice"')==1
+    assert 'data-analytics-settings' in html
+assert 'id="analytics"' in (ROOT/'privacy/index.html').read_text(encoding='utf-8')
+print('PASS: GA4 choice controls on every page with a linked privacy notice.')
