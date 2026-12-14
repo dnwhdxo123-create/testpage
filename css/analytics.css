@@ -10,4 +10,4 @@
 .analytics-settings{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .analytics-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .archive-analytics-settings{display:block;margin:0 auto 100px;padding:12px;color:#8aa4b7;font-size:12px}
-@media(max-width:640px){.analytics-choice{left:12px;bottom:calc(90px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-height:calc(100svh - 120px);padding:20px;border-radius:16px}.analytics-choice p{font-size:12px}.analytics-choice h2{font-size:17px}}
+@media(max-width:700px){.analytics-choice{left:12px;bottom:calc(90px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-height:calc(100svh - 120px);padding:20px;border-radius:16px}.analytics-choice p{font-size:12px}.analytics-choice h2{font-size:17px}}
