@@ -2,7 +2,7 @@
 const INTAKE = {
   tab: '상담 접수',
   retentionDays: 30,
-  columns: ['접수번호','접수일시','이름','연락처','관심 교육 분야','교육 목적','개인정보 동의','필수 동의 시각','광고 유입 동의','광고 동의 시각','작성 페이지','유입 사이트','캠페인 정보','보관 만료일','처리 상태']
+  columns: ['접수번호','전송시간','이름','연락처','관심 교육 분야','교육 목적','개인정보 동의','필수 동의 시각','광고 유입 동의','광고 동의 시각','작성 페이지','유입 사이트','캠페인 정보','보관 만료일','처리 상태']
 };
 function initializeIntake() {
   const properties=PropertiesService.getScriptProperties();
@@ -21,7 +21,7 @@ function initializeIntake() {
   sheet.getRange('N:N').setNumberFormat('yyyy-mm-dd hh:mm:ss');
   sheet.getRange(1,1,1,INTAKE.columns.length).setBackground('#123d51').setFontColor('#ffffff').setFontWeight('bold');
   sheet.getRange('D:D').setNumberFormat('@');
-  sheet.setColumnWidth(1,280); sheet.setColumnWidth(5,220);
+  sheet.setColumnWidth(1,280); sheet.setColumnWidth(2,190); sheet.setColumnWidth(5,220); sheet.getRange('B1').setNote('사이트 문의가 서버에 도착한 시각입니다. 한국시간(Asia/Seoul), 날짜와 시·분·초로 표시합니다.');
   book.setSpreadsheetTimeZone('Asia/Seoul');
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'purgeExpiredIntake')) {
     ScriptApp.newTrigger('purgeExpiredIntake').timeBased().everyHours(1).create();

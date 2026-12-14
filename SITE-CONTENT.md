@@ -68,3 +68,9 @@
 - 제공받은 파이썬·데이터 분석·머신러닝 원고를 재구성해 `python-data-analysis-machine-learning`으로 발행했습니다. 홈 원고 공간의 첫 카드에 연결합니다.
 - 본문은 `site-source/python-data-guide.html`, 글 정보는 `content/articles.json`, 첫 카드 순서는 `content/home-shelf.json`에서 관리합니다.
 - `css/data-guide.css`와 `js/data-guide.js`의 입체 학습 지도는 다섯 단계를 클릭·터치·방향키로 전환합니다. 본문은 JavaScript 없이도 읽을 수 있습니다. 예시 숫자는 가상임을 표시했습니다.
+
+## 문의 전송시간과 글꼴
+
+- 상담 접수 시트 B열 `전송시간`은 서버가 문의를 받은 날짜와 시각입니다. 한국시간(Asia/Seoul), yyyy-mm-dd hh:mm:ss 형식이며 기존 문의의 시각도 그대로 유지합니다.
+- `backend/consultation.gs`의 초기화 설정과 비공개 Apps Script 버전 3에 같은 열 이름·190px 너비·설명 메모를 적용했습니다.
+- `css/readability.css`는 교육 원고·학습 지도·문의 입력란에 Pretendard를 명시하고 작은 설명 글씨와 줄 간격을 보완합니다.

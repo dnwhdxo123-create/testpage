@@ -12,7 +12,10 @@ const post=p=>JSON.parse(ctx.doPost({parameter:{payload:JSON.stringify(p)}}).tex
 assert.equal(post(payload({consent:{required:false}})).ok,false);assert.equal(writes,0);
 assert.equal(post(payload({website:'bot'})).ok,false);assert.equal(writes,0);
 assert.equal(post(payload({elapsedMs:10})).ok,false);assert.equal(writes,0);
-assert.equal(post(payload()).ok,true);assert.equal(writes,1);assert.equal(rows[0].length,15);
+const receivedAfter=Date.now();
+assert.equal(post(payload({consent:{required:true,requiredAt:'2020-01-01T00:00:00.000Z',optionalAds:false}})).ok,true);assert.equal(writes,1);assert.equal(rows[0].length,15);
+assert.ok(rows[0][1] instanceof Date && rows[0][1].getTime()>=receivedAfter && rows[0][1].getTime()<=Date.now(),'transmission time uses the server clock, not the submitted consent time');
+assert.equal(vm.runInContext('INTAKE.columns[1]',ctx),'전송시간');
 assert.equal(rows[0][2],"'=DANGEROUS()");assert.equal(rows[0][3],'010-0000-0000');assert.equal(rows[0][8],'미동의');assert.equal(rows[0][12],'{}');assert.equal(rows[0][11],'');
 assert.equal(post(payload()).ok,true);assert.equal(writes,1);
 assert.equal(post(payload({id:'350bfbd1-7611-4477-a798-b37d864391a0'})).code,'RATE_LIMIT');
