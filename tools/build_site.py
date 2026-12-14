@@ -54,8 +54,13 @@ def visual(kind, compact=False):
 
 def course_cards():
     return '<div class="course-grid">'+''.join(f'<a class="course-card reveal" href="/courses/{c["slug"]}/">{visual(c["visual"],True)}<div class="course-card-body"><span>{c["en"]}</span><h3>{c["name"]}</h3><p>{c["desc"]}</p><b>교육 방향 알아보기</b></div></a>' for c in COURSES)+'</div>'
+def article_image(a):
+    if a.get('thumbnail'):
+        return f'<img src="{e(a["thumbnail"],quote=True)}" width="800" height="800" loading="lazy" alt="{e(a.get("thumbnail_alt",a["title"]),quote=True)}">'
+    return visual(a['visual'],True)
+
 def article_cards(items):
-    return '<div class="article-grid">'+''.join(f'<article class="article-card reveal" data-category="{a["category"]}" data-title="{e(a["title"])}">{link(visual(a["visual"],True),art_url(a),"article-image")}<div class="article-card-body"><span>{CATEGORIES[a["category"]]}</span><h3>{link(e(a["title"]),art_url(a),"article-title")}</h3><p>{e(a["description"])}</p><small>교육 인사이트 · {a["date"]}</small></div></article>' for a in items)+'</div>'
+    return '<div class="article-grid">'+''.join(f'<article class="article-card reveal" data-category="{a["category"]}" data-title="{e(a["title"])}">{link(article_image(a),art_url(a),"article-image")}<div class="article-card-body"><span>{CATEGORIES[a["category"]]}</span><h3>{link(e(a["title"]),art_url(a),"article-title")}</h3><p>{e(a["description"])}</p><small>교육 인사이트 · {a["date"]}</small></div></article>' for a in items)+'</div>'
 
 def manuscript_shelf():
     config=json.loads((ROOT/'content/home-shelf.json').read_text(encoding='utf-8'))
@@ -90,6 +95,9 @@ def footer():
 def page(path,title,desc,body,crumbs=None,extra_schema=None):
     url=DOMAIN+path
     analytics_ui=(ROOT/'site-source/analytics-ui.html').read_text(encoding='utf-8')
+    article=next((item for item in ARTICLES if art_url(item)==path),None)
+    guide_assets='<link rel="stylesheet" href="/css/data-guide.css?v=20261215-9"><script defer src="/js/data-guide.js?v=20261215-9"></script>' if article and article.get('format')=='data-guide' else ''
+    og_image=f'<meta property="og:image" content="{DOMAIN+article["thumbnail"]}">' if article and article.get('thumbnail') else ''
     asset_version='20261215-8' if path in ['/consultation/','/privacy/'] else VERSION
     consent_assets='<link rel="stylesheet" href="/css/consultation-consent.css?v=20261214-10">' if path in ['/consultation/','/privacy/'] else ''
     draft_script='<script defer src="/js/consultation-form.js?v=20261215-8"></script>' if path=='/consultation/' else ''
@@ -103,7 +111,7 @@ def page(path,title,desc,body,crumbs=None,extra_schema=None):
         breadcrumb='<nav class="breadcrumbs content-wrap" aria-label="현재 위치">'+'<span aria-hidden="true">/</span>'.join(link(e(n),h) for n,h in entries)+'</nav>'
     if extra_schema: graph+=extra_schema
     schema=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('</','<\\/')
-    html=f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>{e(title)} | STACKON. 스택온</title><meta name="description" content="{e(desc,quote=True)}"><link rel="canonical" href="{url}"><link rel="icon" type="image/svg+xml" href="/assets/stackon-mark.svg"><meta property="og:type" content="{'article' if extra_schema else 'website'}"><meta property="og:title" content="{e(title,quote=True)}"><meta property="og:description" content="{e(desc,quote=True)}"><meta property="og:url" content="{url}"><meta property="og:locale" content="ko_KR"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="/css/home.css?v={asset_version}"><link rel="stylesheet" href="/css/platform.css?v={asset_version}"><link rel="stylesheet" href="/css/hero-frame.css?v={asset_version}"><link rel="stylesheet" href="/css/editorial-shelf.css?v={asset_version}"><link rel="alternate" type="application/rss+xml" title="스택온 IT 인사이트" href="/rss.xml"><script type="application/ld+json">{schema}</script><script defer src="/js/home.js?v={asset_version}"></script>{consent_assets}{intake_script}{draft_script}<script defer src="/js/platform.js?v={asset_version}"></script><link rel="stylesheet" href="/css/analytics.css?v=20261215-2"><script defer src="/js/analytics.js?v=20261215-1"></script></head><body class="{'home-page' if path=='/' else 'interior-page'}">{header()}<main id="main">{breadcrumb}{body}</main>{footer()}{analytics_ui}</body></html>'''
+    html=f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>{e(title)} | STACKON. 스택온</title><meta name="description" content="{e(desc,quote=True)}"><link rel="canonical" href="{url}"><link rel="icon" type="image/svg+xml" href="/assets/stackon-mark.svg"><meta property="og:type" content="{'article' if extra_schema else 'website'}"><meta property="og:title" content="{e(title,quote=True)}"><meta property="og:description" content="{e(desc,quote=True)}"><meta property="og:url" content="{url}"><meta property="og:locale" content="ko_KR"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="/css/home.css?v={asset_version}"><link rel="stylesheet" href="/css/platform.css?v={asset_version}"><link rel="stylesheet" href="/css/hero-frame.css?v={asset_version}"><link rel="stylesheet" href="/css/editorial-shelf.css?v=20261215-9"><link rel="alternate" type="application/rss+xml" title="스택온 IT 인사이트" href="/rss.xml"><script type="application/ld+json">{schema}</script><script defer src="/js/home.js?v={asset_version}"></script>{guide_assets}{og_image}{consent_assets}{intake_script}{draft_script}<script defer src="/js/platform.js?v={asset_version}"></script><link rel="stylesheet" href="/css/analytics.css?v=20261215-2"><script defer src="/js/analytics.js?v=20261215-1"></script></head><body class="{'home-page' if path=='/' else 'interior-page'}">{header()}<main id="main">{breadcrumb}{body}</main>{footer()}{analytics_ui}</body></html>'''
     if INTAKE_ENABLED:
         html=html.replace('홈페이지 양식에서 문의를 남길 수 있습니다. 접수 완료 안내를 확인해주세요.','홈페이지 상담 양식으로 접수할 수 있습니다. 접수 완료 안내를 확인하고, 방문 일정은 담당자와 별도로 확정해주세요.')
     html=html.replace('스택온','스택온').replace('스택온','스택온').replace('KOREA AI ACADEMY','STACKON.')
@@ -156,14 +164,23 @@ def insights_body(category=None):
 page('/insights/','IT 인사이트','코딩 학습, AI·바이브코딩, 웹 개발, 데이터 분석과 IT 커리어에 대한 교육 칼럼을 읽어보세요.',insights_body(),[('IT 인사이트','/insights/')])
 for k,n in CATEGORIES.items(): page('/insights/'+k+'/',n+' 인사이트',n+' 분야의 학습 방향과 기술 이해를 위한 교육 인사이트입니다.',insights_body(k),[('IT 인사이트','/insights/'),(n,'/insights/'+k+'/')])
 for a in ARTICLES:
-    url=art_url(a); c=COURSE_MAP[a['course']]
-    body=f'<article class="editorial"><header class="article-header content-wrap">{label(CATEGORIES[a["category"]])}<h1>{e(a["title"])}</h1><p>{e(a["description"])}</p><div class="article-meta">교육 인사이트 · 스택온<br>작성 {a["date"]} · 최종 수정 {a["date"]}</div></header><div class="article-reading"><aside class="quick-answer"><h2>먼저, 핵심만 살펴보면</h2><p>{e(a["answer"])}</p></aside>'
-    body+=''.join(f'<section id="part-{i+1}"><h2>{e(t)}</h2><p>{e(p)}</p></section>' for i,(t,p) in enumerate(a['sections']))
+    url=art_url(a); c=COURSE_MAP[a['course']]; guide=a.get('format')=='data-guide'
+    variant=' editorial-data-guide' if guide else ''
+    body=f'<article class="editorial{variant}"><header class="article-header content-wrap">{label(CATEGORIES[a["category"]])}<h1>{e(a["title"])}</h1><p>{e(a["description"])}</p><div class="article-meta">교육 인사이트 · 스택온<br>작성 {a["date"]} · 최종 수정 {a["date"]}</div></header><div class="article-reading">'
+    if guide:
+        body+=(ROOT/'site-source'/a['template']).read_text(encoding='utf-8')
+    else:
+        body+=f'<aside class="quick-answer"><h2>먼저, 핵심만 살펴보면</h2><p>{e(a["answer"])}</p></aside>'
+        body+=''.join(f'<section id="part-{i+1}"><h2>{e(t)}</h2><p>{e(p)}</p></section>' for i,(t,p) in enumerate(a['sections']))
     body+='<section class="article-faq"><h2>함께 궁금해하는 질문</h2>'+''.join(f'<details><summary>{e(q)}</summary><p>{e(ans)}</p></details>' for q,ans in a['faq'])+'</section>'
     if a['sources']: body+='<aside class="article-sources"><h2>더 확인할 수 있는 공식 자료</h2><ul>'+''.join(f'<li><a href="{e(u)}" target="_blank" rel="noopener noreferrer">{e(t)}</a></li>' for t,u in a['sources'])+'</ul><p>공식 문서는 기술 개념을 확인하는 참고 자료입니다. 학습 방향에 대한 설명은 교육 관점의 제안입니다.</p></aside>'
-    body+=f'<aside class="related-course">{label("RELATED LEARNING")}<h2>{c["name"]}</h2><p>{c["desc"]}</p>{link("교육 방향 알아보기","/courses/"+c["slug"]+"/","secondary-button")}</aside></div></article>'+cta('혼자 공부하며<br>학습 방향을 고민하고 계신가요?')
+    if not guide:
+        body+=f'<aside class="related-course">{label("RELATED LEARNING")}<h2>{c["name"]}</h2><p>{c["desc"]}</p>{link("교육 방향 알아보기","/courses/"+c["slug"]+"/","secondary-button")}</aside>'
+    body+='</div></article>'
+    if not guide: body+=cta('혼자 공부하며<br>학습 방향을 고민하고 계신가요?')
     body+=f'<section class="section-block"><div class="content-wrap">{intro("KEEP READING","함께 읽으면 좋은 글")}{article_cards([x for x in ARTICLES if x!=a][:3])}</div></section>'
     schema=[{'@type':'Article','headline':a['title'],'description':a['description'],'datePublished':a['date']+'T09:00:00+09:00','dateModified':a['date']+'T09:00:00+09:00','inLanguage':'ko-KR','mainEntityOfPage':DOMAIN+url,'author':{'@type':'Organization','name':'STACKON. 스택온'},'publisher':{'@id':DOMAIN+'/#academy'},'articleSection':CATEGORIES[a['category']]}]
+    if a.get('thumbnail'): schema[0]['image']=DOMAIN+a['thumbnail']
     page(url,a['title'],a['description'],body,[('IT 인사이트','/insights/'),(CATEGORIES[a['category']],'/insights/'+a['category']+'/'),(a['title'],url)],schema)
 
 projects=[('fullstack-project','웹서비스 구현 예시','web','fullstack-development','글을 작성·수정·삭제하는 게시판','Java · Spring Boot · React · MySQL'),('data-project','데이터 분석 예시','data','data-analysis','필터와 차트로 살펴보는 데이터','Python · SQL · Pandas'),('cloud-project','인프라 실습 예시','cloud','cloud-security','배포와 운영 로그를 확인하는 흐름','Network · Linux · Docker')]

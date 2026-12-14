@@ -73,11 +73,12 @@ for a in articles:
 
 print(f'PASS: {len(parsers)} static pages; local links/fragments/assets, single H1, metadata/JSON-LD, renamed brand, removed footer, {len(articles)} complete articles, sitemap and RSS.')
 home=(ROOT/'index.html').read_text(encoding='utf-8')
-assert home.count('class="manuscript-placeholder"')==10
+shelf=json.loads((ROOT/'content/home-shelf.json').read_text(encoding='utf-8'))
+assert home.count('class="manuscript-placeholder"')==10-min(10,len(shelf['article_slugs']))
 assert 'id="latest-guides"' in home
 assert home.index('class="stackon-hero"') < home.index('id="latest-guides"') < home.index('class="section-block problem-section"')
 assert '<h2 id="manuscript-title">교육 인사이트</h2>' in home
-print('PASS: no campus wording; ten empty education insight slots immediately between the hero and learning concerns.')
+print('PASS: no campus wording; education insight articles and remaining slots immediately between the hero and learning concerns.')
 consult=(ROOT/'consultation/index.html').read_text(encoding='utf-8')
 assert '개인정보 수집·이용 동의' in consult and '광고 유입 분석 동의' in consult
 assert 'Google 스프레드시트' not in consult and '스프레드시트' not in consult and '저장 위치' not in consult
@@ -105,3 +106,13 @@ for route in manifest['pages']:
     html=(ROOT/('index.html' if route=='/' else route.strip('/')+'/index.html')).read_text(encoding='utf-8')
     assert 'class="reserve-button" href="/consultation/">문의 남기기</a>' in html
 print('PASS: header inquiry label is consistent across all pages.')
+
+first_article='/insights/data-analysis/python-data-analysis-machine-learning/'
+assert shelf['article_slugs'][0]=='python-data-analysis-machine-learning'
+assert first_article in home and '/assets/articles/python-data-path.svg' in home
+feature=(ROOT/first_article.strip('/')/'index.html').read_text(encoding='utf-8')
+assert feature.count('role="tab"')==5 and feature.count('role="tabpanel"')==5
+assert '/css/data-guide.css?' in feature and '/js/data-guide.js?' in feature
+assert 'data-guide-prose' in feature and 'learn-project' in feature
+assert '가상 예시' in feature
+print('PASS: first manuscript published with a thumbnail, five accessible learning panels and a complete readable article.')
