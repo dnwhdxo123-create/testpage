@@ -55,3 +55,10 @@
 - `initializeIntake` 실행을 확인했고, 보관 기한 30일이 지난 행을 정리하는 시간 단위 트리거를 설치했습니다.
 - 실제 웹 앱 주소는 `content/intake.json`에 있습니다. `js/consultation-submit.js`가 전송과 저장 응답을 확인하고 `js/consultation-form.js`가 양식을 제어합니다.
 - `backend/README.md`와 `tools/check_intake*.cjs`, `tools/check_inquiry_form.cjs`로 유지보수합니다.
+
+## 문의 응답 확인 개선
+
+- 헤더와 하단 빠른 문의 버튼을 ‘문의 남기기’로 통일했습니다.
+- Google 로그인 쿠키 없이 직접 POST 응답을 먼저 확인합니다. 지연 시 같은 접수번호의 숨김 폼 전송과 nonce/origin 확인 메시지, 재시도 가능한 상태 조회로 보완합니다.
+- 상태 조회 스크립트가 로드 이벤트 없이 멈춰도 다시 확인하며, 확인이 없으면 18초 후 실패로 안내하고 버튼을 복구합니다. 시트 저장 확인 없이 메인으로 보내지 않습니다.
+- 자동완성 직후의 빠른 제출도 서버의 최소 대기 조건을 충족한 뒤 전송합니다. 문의 입력값은 URL에 넣지 않습니다.

@@ -34,11 +34,12 @@ function intakeBook_() {
   return SpreadsheetApp.openById(id);
 }
 function doPost(e) {
-  let id = '';
+  let id = '', nonce = '';
   try {
     if (!e || !e.parameter || typeof e.parameter.payload !== 'string' || e.parameter.payload.length > 16000) throw Error('INVALID');
     const input = JSON.parse(e.parameter.payload);
     id = validIntakeId_(input.id);
+    nonce = typeof input.nonce === 'string' && /^[a-f0-9-]{36}$/i.test(input.nonce) ? input.nonce : '';
     const clean = validateIntake_(input);
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(10000)) throw Error('BUSY');
@@ -59,11 +60,11 @@ function doPost(e) {
       }
       receiptIntake_(id, {ok:true,id});
     } finally { lock.releaseLock(); }
-    return jsonIntake_({ok:true,id});
+    return respondIntake_(e,{ok:true,id},nonce);
   } catch (error) {
     const code = ['INVALID','CONSENT_REQUIRED','RATE_LIMIT','BUSY','NOT_CONFIGURED'].includes(error.message) ? error.message : 'FAILED';
     if (id) receiptIntake_(id, {ok:false,id,code});
-    return jsonIntake_({ok:false,code});
+    return respondIntake_(e,{ok:false,id,code},nonce);
   }
 }
 function doGet(e) {
@@ -79,6 +80,13 @@ function doGet(e) {
   // This endpoint never returns names, phone numbers, messages or spreadsheet rows.
   if (/^stackonReceipt_[a-zA-Z0-9_]{8,80}$/.test(p.callback || '')) {
     return ContentService.createTextOutput(p.callback+'('+JSON.stringify(result)+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return jsonIntake_(result);
+}
+function respondIntake_(e,result,nonce) {
+  if (e && e.parameter && e.parameter.transport === 'frame' && nonce) {
+    const message=JSON.stringify(Object.assign({type:'stackon-inquiry-receipt',nonce},result)).replace(/</g,'\\u003c');
+    return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>window.top.postMessage('+message+',"https://koreaai-sinchon.com");</script>').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   return jsonIntake_(result);
 }

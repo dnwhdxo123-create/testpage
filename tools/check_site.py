@@ -100,3 +100,8 @@ print('PASS: GA4 choice controls on every page with a linked privacy notice.')
 
 assert 'id="consult-date"' not in consult and 'id="consult-note"' not in consult
 print('PASS: retired visit-date and free-text fields removed from the form.')
+
+for route in manifest['pages']:
+    html=(ROOT/('index.html' if route=='/' else route.strip('/')+'/index.html')).read_text(encoding='utf-8')
+    assert 'class="reserve-button" href="/consultation/">문의 남기기</a>' in html
+print('PASS: header inquiry label is consistent across all pages.')
