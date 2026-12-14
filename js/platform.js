@@ -60,9 +60,6 @@
     const course = document.getElementById('consult-course');
     const selected = new URLSearchParams(location.search).get('course');
     if ([...course.options].some(option => option.value === selected)) course.value = selected;
-    const date = document.getElementById('consult-date');
-    const now = new Date();
-    date.min = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
     const result = document.getElementById('message-result');
     const message = document.getElementById('consult-message');
     const status = document.getElementById('booking-status');
@@ -72,6 +69,8 @@
     const adsConsent = document.getElementById('ads-consent');
     let adsSelectedAt = null;
     let currentRecordId = null;
+    const intake = window.StackonIntake;
+    let sending = false, lastAttempt = null, confirmedSignature = null;
     const showStatus = (text, kind='') => {
       status.textContent = text;
       status.className = 'booking-status' + (kind ? ' is-'+kind : '');
@@ -94,19 +93,48 @@
     window.addEventListener('pageshow', refreshSavedNotice);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSavedNotice(); });
     window.setInterval(refreshSavedNotice, 60000);
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      if (sending || !form.reportValidity()) return;
       const data = new FormData(form);
       const digits = String(data.get('phone')).replace(/\D/g,'');
       if (digits.length < 9 || digits.length > 15) {
         showStatus('연락처를 다시 확인해주세요.', 'error');
         document.getElementById('consult-phone').focus(); return;
       }
-      const fields = {name:String(data.get('name')).trim(),phone:String(data.get('phone')).trim(),course:course.value,courseLabel:course.selectedOptions[0].textContent,goal:String(data.get('goal')),date:String(data.get('date') || ''),note:String(data.get('note')).trim()};
+      const fields = {name:String(data.get('name')).trim(),phone:String(data.get('phone')).trim(),course:course.value,courseLabel:course.selectedOptions[0].textContent,goal:String(data.get('goal'))};
       if (!fields.name) { document.getElementById('consult-name').focus(); showStatus('성함을 입력해주세요.','error'); return; }
-      message.value = ['[STACKON. 스택온 방문 상담 문의]',`이름: ${fields.name}`,`연락처: ${fields.phone}`,`관심 분야: ${fields.courseLabel}`,`교육 목적: ${fields.goal}`,`방문 희망일: ${fields.date || '일정 협의'}`,`현재 경험과 문의: ${fields.note || '상담 시 안내받고 싶습니다.'}`,'가능한 방문 일정을 확인 부탁드립니다.'].join('\n');
+      message.value = ['[STACKON. 스택온 방문 상담 문의]',`이름: ${fields.name}`,`연락처: ${fields.phone}`,`관심 분야: ${fields.courseLabel}`,`교육 목적: ${fields.goal}`,'가능한 방문 일정을 확인 부탁드립니다.'].join('\n');
       result.hidden = false;
+      if (intake?.enabled) {
+        const signature = JSON.stringify([fields,requiredConsent.checked,adsConsent.checked]);
+        if (confirmedSignature === signature) { showStatus('이미 접수된 상담 내용입니다. 담당자 확인 후 연락드리겠습니다.','success'); return; }
+        const submitButton = form.querySelector('button[type="submit"]');
+        sending = true; submitButton.disabled = true; submitButton.textContent = '접수 중…';
+        result.hidden = true;
+        showStatus('상담 내용을 전달하고 있습니다. 잠시만 기다려주세요.');
+        try {
+          if (!lastAttempt || lastAttempt.signature !== signature) {
+            if (!drafts?.create) throw new Error('UNAVAILABLE');
+            lastAttempt = {signature,record:drafts.create(fields,{required:requiredConsent.checked,optionalAds:adsConsent.checked,optionalAdsAt:adsSelectedAt})};
+          }
+          const receipt = await intake.submit(lastAttempt.record, String(form.elements.namedItem('website')?.value || ''));
+          confirmedSignature = signature;
+          try { drafts.clear(); } catch {}
+          currentRecordId = null; controls.hidden = true;
+          document.getElementById('message-title').textContent = '상담 접수가 완료되었습니다.';
+          message.value += `\n접수번호: ${receipt.id}`;
+          showStatus('상담 내용이 접수되었습니다. 담당자 확인 후 연락드리겠습니다. 방문 일정은 별도로 확인해주세요.','success');
+        } catch (error) {
+          try { drafts?.save(fields,{required:requiredConsent.checked,optionalAds:adsConsent.checked,optionalAdsAt:adsSelectedAt}); controls.hidden=false; } catch {}
+          document.getElementById('message-title').textContent = '접수 확인이 필요합니다.';
+          showStatus(error.message === 'RATE_LIMIT' ? '잠시 전에 접수된 연락처입니다. 잠시 후 다시 시도하거나 전화로 확인해주세요.' : '접수 완료를 확인하지 못했습니다. 다시 누르면 같은 접수번호로 확인합니다. 아래 내용을 복사해 카카오톡으로 문의할 수도 있습니다.','error');
+        } finally {
+          sending = false; submitButton.disabled = false; submitButton.textContent = '상담 신청하기'; result.hidden = false;
+          result.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'center'});
+        }
+        return;
+      }
       try {
         if (!drafts) throw new Error('SAVE_UNAVAILABLE');
         const record = drafts.save(fields,{required:requiredConsent.checked,optionalAds:adsConsent.checked,optionalAdsAt:adsSelectedAt});
@@ -125,7 +153,7 @@
       const record = refreshSavedNotice();
       if (!record) { showStatus('불러올 상담 내용이 없습니다.'); return; }
       const data = record.data;
-      for (const key of ['name','phone','goal','date','note']) {
+      for (const key of ['name','phone','goal']) {
         const field = form.elements.namedItem(key);
         if (field) field.value = data[key] || '';
       }
@@ -146,7 +174,7 @@
         controls.hidden = true;
         result.hidden = true;
         message.value = '';
-        showStatus('저장된 상담 내용을 삭제했어요.');
+        showStatus(intake?.enabled ? '임시 작성 내용을 삭제했어요. 이미 접수된 내용의 삭제는 담당자에게 문의해주세요.' : '저장된 상담 내용을 삭제했어요.');
       } catch { showStatus('저장 내용을 삭제하지 못했어요. 잠시 후 다시 시도해주세요.','error'); }
     });
     document.getElementById('copy-consult').addEventListener('click', async event => {

@@ -1,0 +1,26 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../backend/consultation.gs'),'utf8');
+const rows=[],cache=new Map();let writes=0;
+const output={createTextOutput(text){return {text,setMimeType(){return this;}}},MimeType:{JSON:'json',JAVASCRIPT:'js'}};
+const sheet={getLastRow(){return rows.length+1;},getRange(row,col,count){return {createTextFinder(id){return {matchEntireCell(){return this;},findNext(){return rows.some(r=>r[0]===id)?{}:null;}};},getValues(){return rows.slice(row-2,row-2+count).map(r=>[r[col-1]]);}};},appendRow(row){rows.push(row);writes++;},deleteRow(row){rows.splice(row-2,1);}};
+const book={getSheetByName(){return sheet;}};
+const ctx={Date,JSON,console,PropertiesService:{getScriptProperties(){return {getProperty(){return 'test-book';}};}},SpreadsheetApp:{openById(){return book;},flush(){}},CacheService:{getScriptCache(){return {get:k=>cache.get(k)||null,put:(k,v)=>cache.set(k,v)};}},LockService:{getScriptLock(){return {tryLock(){return true;},releaseLock(){}};}},Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest(_,s){return crypto.createHash('sha256').update(s).digest();},base64EncodeWebSafe(b){return b.toString('base64url');}},ContentService:output};
+vm.createContext(ctx);vm.runInContext(source,ctx);
+const id='250bfbd1-7611-4477-a798-b37d864391a0';
+function payload(extra={}){return {version:1,id,fields:{name:'=DANGEROUS()',phone:'010-0000-0000',course:'python-vibe-coding',goal:'IT 분야 취업',date:'',note:'테스트 문의'},consent:{required:true,requiredAt:new Date().toISOString(),optionalAds:false},advertising:{campaign:{utm_source:'sample',email:'private@example.com'},referrer:'https://ref.example/a?phone=private#private',selectedAt:new Date().toISOString()},page:'https://koreaai-sinchon.com/consultation/',website:'',elapsedMs:5000,...extra};}
+const post=p=>JSON.parse(ctx.doPost({parameter:{payload:JSON.stringify(p)}}).text);
+assert.equal(post(payload({consent:{required:false}})).ok,false);assert.equal(writes,0);
+assert.equal(post(payload({website:'bot'})).ok,false);assert.equal(writes,0);
+assert.equal(post(payload({elapsedMs:10})).ok,false);assert.equal(writes,0);
+assert.equal(post(payload()).ok,true);assert.equal(writes,1);assert.equal(rows[0].length,15);
+assert.equal(rows[0][2],"'=DANGEROUS()");assert.equal(rows[0][3],'010-0000-0000');assert.equal(rows[0][8],'미동의');assert.equal(rows[0][12],'{}');assert.equal(rows[0][11],'');
+assert.equal(post(payload()).ok,true);assert.equal(writes,1);
+assert.equal(post(payload({id:'350bfbd1-7611-4477-a798-b37d864391a0'})).code,'RATE_LIMIT');
+let response=ctx.doGet({parameter:{action:'status',id,callback:'stackonReceipt_12345678'}}).text;
+assert.ok(response.startsWith('stackonReceipt_12345678('));assert.ok(!response.includes('010-'));assert.ok(!response.includes('DANGEROUS'));
+response=ctx.doGet({parameter:{action:'status',id,callback:'alert(1)//'}}).text;assert.ok(response.startsWith('{'));
+cache.delete([...cache.keys()].find(k=>k.startsWith('phone:')));
+assert.equal(post(payload({id:'450bfbd1-7611-4477-a798-b37d864391a0',consent:{required:true,requiredAt:new Date().toISOString(),optionalAds:true}})).ok,true);
+assert.deepEqual(JSON.parse(rows[1][12]),{utm_source:'sample'});assert.equal(rows[1][11],'https://ref.example/a');
+rows[0][13]=new Date(Date.now()-1000);ctx.purgeExpiredIntake();assert.equal(rows.length,1);
+console.log('PASS: server consent and input checks; acknowledged writes; duplicate retry; rate limit; formula protection; optional attribution whitelist; private receipt; expired rows only.');

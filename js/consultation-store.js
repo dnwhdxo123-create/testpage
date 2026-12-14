@@ -21,13 +21,17 @@
       if (record.schema !== 1 || typeof record.id !== 'string' || !Number.isFinite(record.expiresAt) || record.expiresAt <= Date.now() || !record.data || record.consent?.required !== true) {
         storage.removeItem(KEY); return null;
       }
+      if ('date' in record.data || 'note' in record.data) {
+        delete record.data.date; delete record.data.note;
+        storage.setItem(KEY, JSON.stringify(record));
+      }
       return record;
     } catch {
       try { window.localStorage.removeItem(KEY); } catch {}
       return null;
     }
   }
-  function save(data, consent) {
+  function create(data, consent) {
     if (consent.required !== true) throw new Error('CONSENT_REQUIRED');
     const now = Date.now();
     const record = {
@@ -36,10 +40,14 @@
       createdAt: now,
       expiresAt: now + TTL,
       page: window.location.origin + window.location.pathname,
-      data: { name:data.name, phone:data.phone, course:data.course, courseLabel:data.courseLabel, goal:data.goal, date:data.date, note:data.note },
+      data: { name:data.name, phone:data.phone, course:data.course, courseLabel:data.courseLabel, goal:data.goal },
       consent: { required:true, requiredAt:new Date(now).toISOString(), optionalAds:consent.optionalAds === true },
       advertising: attribution(consent.optionalAds === true, consent.optionalAdsAt || new Date(now).toISOString())
     };
+    return record;
+  }
+  function save(data, consent) {
+    const record = create(data, consent);
     const storage = window.localStorage;
     const serialized = JSON.stringify(record);
     storage.setItem(KEY, serialized);
@@ -47,5 +55,5 @@
     return record;
   }
   function clear() { window.localStorage.removeItem(KEY); }
-  window.StackonDrafts = Object.freeze({ read, save, clear, retentionMs:TTL });
+  window.StackonDrafts = Object.freeze({ read, create, save, clear, retentionMs:TTL });
 })();

@@ -93,3 +93,6 @@ for route in manifest['pages']:
     assert 'data-analytics-settings' in html
 assert 'id="analytics"' in (ROOT/'privacy/index.html').read_text(encoding='utf-8')
 print('PASS: GA4 choice controls on every page with a linked privacy notice.')
+
+assert 'id="consult-date"' not in consult and 'id="consult-note"' not in consult
+print('PASS: retired visit-date and free-text fields removed from the form.')
