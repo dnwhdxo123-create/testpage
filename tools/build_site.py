@@ -90,10 +90,10 @@ def footer():
 def page(path,title,desc,body,crumbs=None,extra_schema=None):
     url=DOMAIN+path
     analytics_ui=(ROOT/'site-source/analytics-ui.html').read_text(encoding='utf-8')
-    asset_version='20261215-6' if path in ['/consultation/','/privacy/'] else VERSION
+    asset_version='20261215-7' if path in ['/consultation/','/privacy/'] else VERSION
     consent_assets='<link rel="stylesheet" href="/css/consultation-consent.css?v=20261214-10">' if path in ['/consultation/','/privacy/'] else ''
-    draft_script='<script defer src="/js/consultation-form.js?v=20261215-6"></script>' if path=='/consultation/' else ''
-    intake_script=('<meta name="stackon-intake-endpoint" content="'+e(INTAKE_ENDPOINT,quote=True)+'"><script defer src="/js/consultation-submit.js?v=20261215-6"></script>') if path=='/consultation/' else ''
+    draft_script='<script defer src="/js/consultation-form.js?v=20261215-7"></script>' if path=='/consultation/' else ''
+    intake_script=('<meta name="stackon-intake-endpoint" content="'+e(INTAKE_ENDPOINT,quote=True)+'"><script defer src="/js/consultation-submit.js?v=20261215-7"></script>') if path=='/consultation/' else ''
     org={'@type':'Organization','@id':DOMAIN+'/#academy','name':'STACKON. 스택온','url':DOMAIN+'/','telephone':'+82-2-313-8040'}
     graph=[org,{'@type':'WebSite','@id':DOMAIN+'/#website','url':DOMAIN+'/','name':'STACKON. 스택온','inLanguage':'ko-KR'}]
     breadcrumb=''
@@ -206,3 +206,4 @@ rss=''.join(f'<item><title>{xe(a["title"])}</title><link>{DOMAIN+art_url(a)}</li
 (ROOT/'rss.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>스택온 IT 인사이트</title><link>'+DOMAIN+'/insights/</link><description>IT 기술과 학습 방향을 연결하는 교육 인사이트</description><language>ko-KR</language>'+rss+'</channel></rss>',encoding='utf-8')
 (ROOT/'build-manifest.json').write_text(json.dumps({'date':DATE,'pages':list(PAGES)},ensure_ascii=False,indent=2),encoding='utf-8')
 print(f'Built {len(PAGES)} pages, {len(ARTICLES)} articles, sitemap and RSS.')
+

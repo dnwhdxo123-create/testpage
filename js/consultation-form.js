@@ -45,8 +45,10 @@
       const receipt=await intake.submit(attempt.record,String(form.elements.namedItem('website')?.value||''));
       confirmed=signature;
       show('문의가 접수되었습니다. 담당자 확인 후 연락드리겠습니다. 접수번호: '+receipt.id,'success');
+      location.replace('/');
     } catch(error) {
       show(error.message==='RATE_LIMIT'?'잠시 전에 접수된 연락처입니다. 잠시 후 다시 시도하거나 전화로 확인해주세요.':'문의 접수 완료를 확인하지 못했습니다. 다시 눌러 확인하거나 전화로 문의해주세요.','error');
     } finally {sending=false;button.disabled=false;button.textContent='문의 남기기';}
   });
 })();
+
