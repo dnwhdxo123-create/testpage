@@ -1,0 +1,217 @@
+{
+  "tracks": {
+    "ai": {
+      "name": "AI 라이프 클래스",
+      "duration": "3가지 독립 과정 · 과정별 2주·12시간",
+      "output": "선택한 과정의 AI 업무 콘텐츠, 영상 또는 개인화 AI",
+      "steps": [
+        [
+          "AI 활용 기초",
+          "생성형 AI에 질문하는 방법과 기본 도구 사용법 익히기"
+        ],
+        [
+          "업무·콘텐츠 실습",
+          "AI 문서 작성, 이미지, 영상 등을 직접 제작하기"
+        ],
+        [
+          "개인화 AI 제작",
+          "내 자료를 활용하는 AI 환경과 개인 비서 만들기"
+        ],
+        [
+          "결과물 완성",
+          "선택한 교육과정의 실습 결과물 완성하기"
+        ]
+      ]
+    },
+    "full": {
+      "name": "풀스택 개발",
+      "duration": "3개월 · 총 72시간 · Claude 활용",
+      "output": "DB 연동 CRUD 게시판",
+      "steps": [
+        [
+          "Java 기본기",
+          "기본 문법과 객체지향 프로그래밍"
+        ],
+        [
+          "MySQL·Spring",
+          "데이터베이스와 백엔드 연결"
+        ],
+        [
+          "React 개발",
+          "컴포넌트와 웹 화면 구성"
+        ],
+        [
+          "CRUD 게시판",
+          "서버와 프론트엔드를 연결한 웹서비스 구현"
+        ]
+      ]
+    },
+    "data": {
+      "name": "데이터 분석",
+      "duration": "4개월 · 총 120시간",
+      "output": "공공데이터 기반 데이터 분석 미니 프로젝트",
+      "steps": [
+        [
+          "Python 기초",
+          "데이터 처리를 위한 프로그래밍 문법"
+        ],
+        [
+          "DBMS",
+          "데이터 저장 및 SQL 조회"
+        ],
+        [
+          "데이터 분석",
+          "Pandas 전처리와 데이터 시각화"
+        ],
+        [
+          "머신러닝",
+          "공공데이터 기반 미니 프로젝트"
+        ]
+      ]
+    },
+    "cloud": {
+      "name": "클라우드 보안",
+      "duration": "총 256시간",
+      "output": "클라우드 인프라 운영 및 보안 실습 역량",
+      "steps": [
+        [
+          "네트워크",
+          "데이터 통신 구조 및 네트워크 기초"
+        ],
+        [
+          "Linux",
+          "리눅스 서버 운영 및 보안 기초"
+        ],
+        [
+          "보안 실습",
+          "시스템 보안과 취약점 분석 흐름"
+        ],
+        [
+          "클라우드",
+          "Docker, Kubernetes와 클라우드 기술"
+        ]
+      ]
+    }
+  },
+  "programs": [
+    {
+      "id": "ai-work",
+      "group": "ai",
+      "track": "ai",
+      "name": "AI로 똑똑하게 일하기",
+      "label": "AI 라이프 클래스 · 업무 활용",
+      "desc": "생성형 AI로 반복 업무를 줄이고, 문서부터 이미지까지 직접 만들어봅니다.",
+      "topics": [
+        "생성형 AI 활용 기초",
+        "AI 문서 작성 및 자료 정리",
+        "엑셀 및 PPT 업무 활용",
+        "AI 이미지 제작"
+      ],
+      "duration": "2주 · 12시간",
+      "output": "AI 업무 활용 콘텐츠",
+      "visual": "docs"
+    },
+    {
+      "id": "ai-video",
+      "group": "ai",
+      "track": "ai",
+      "name": "AI 영상 놀이터",
+      "label": "AI 라이프 클래스 · 콘텐츠 제작",
+      "desc": "이미지, 음성, 자막을 연결해 나만의 짧은 영상 콘텐츠를 완성합니다.",
+      "topics": [
+        "AI 이미지 생성",
+        "AI 영상 제작",
+        "AI 음성 및 자막 활용",
+        "영상 콘텐츠 완성"
+      ],
+      "duration": "2주 · 12시간",
+      "output": "나만의 AI 영상 콘텐츠",
+      "visual": "video"
+    },
+    {
+      "id": "ai-assistant",
+      "group": "ai",
+      "track": "ai",
+      "name": "나에게 딱 맞는 AI 만들기",
+      "label": "AI 라이프 클래스 · 개인화 AI",
+      "desc": "내 자료를 이해하는 AI와 바이브코딩으로 일상에 필요한 도구를 만듭니다.",
+      "topics": [
+        "NotebookLM 활용",
+        "Gems 및 개인화 AI",
+        "바이브코딩 실습",
+        "미니 웹사이트 제작"
+      ],
+      "duration": "2주 · 12시간",
+      "output": "개인화 AI 비서와 미니 웹사이트",
+      "visual": "chat"
+    },
+    {
+      "id": "full",
+      "group": "it",
+      "track": "full",
+      "name": "Java + Spring + React 풀스택 개발",
+      "label": "FULL STACK DEVELOPMENT",
+      "desc": "Java 기초부터 백엔드와 프론트엔드를 연결해 작동하는 웹서비스를 만듭니다.",
+      "topics": [
+        "Java 기본 문법",
+        "객체지향 프로그래밍",
+        "Spring Boot · Claude 활용",
+        "React 프론트엔드",
+        "데이터베이스 연동"
+      ],
+      "duration": "3개월 · 총 72시간",
+      "output": "DB 연동 CRUD 게시판",
+      "visual": "web"
+    },
+    {
+      "id": "data",
+      "group": "it",
+      "track": "data",
+      "name": "Python 데이터 분석 & 머신러닝",
+      "label": "DATA ANALYTICS & MACHINE LEARNING",
+      "desc": "데이터를 수집하고 분석해 시각화와 예측 모델로 연결하는 흐름을 배웁니다.",
+      "topics": [
+        "Python 프로그래밍",
+        "DBMS",
+        "Pandas 데이터 전처리",
+        "데이터 시각화",
+        "머신러닝 기초"
+      ],
+      "duration": "4개월 · 총 120시간",
+      "output": "데이터 분석 미니 프로젝트",
+      "visual": "data"
+    },
+    {
+      "id": "cloud",
+      "group": "it",
+      "track": "cloud",
+      "name": "클라우드 보안 인프라",
+      "label": "CLOUD INFRASTRUCTURE & SECURITY",
+      "desc": "네트워크와 서버 기초부터 컨테이너, 클라우드 기술까지 실습합니다.",
+      "topics": [
+        "Network",
+        "Linux",
+        "Docker",
+        "Kubernetes",
+        "서버 운영 및 보안"
+      ],
+      "duration": "총 256시간",
+      "output": "클라우드 인프라 운영 및 보안 실습 역량",
+      "visual": "cloud"
+    }
+  ],
+  "process": [
+    [
+      "이해하기",
+      "처음 배우는 분도 흐름을 잡을 수 있도록 기초 개념과 사용 도구부터 알아봅니다."
+    ],
+    [
+      "직접 해보기",
+      "배운 내용을 실제 도구와 과제에 적용하면서 기능과 사용 방법을 익힙니다."
+    ],
+    [
+      "완성하기",
+      "과정별 목표에 맞춰 콘텐츠, 프로젝트, 학습 결과를 완성합니다."
+    ]
+  ]
+}

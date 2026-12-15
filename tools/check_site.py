@@ -43,7 +43,8 @@ for route in manifest['pages']:
     assert len(p.main_text)>40,(route,'missing static body')
     assert all(old not in content for old in ['코리아AI아카데미','넥스트빌드','NEXT BUILD']),(route,'old brand')
     assert 'STACKON.' in content,(route,'missing brand')
-    assert '신촌' not in content and 'SINCHON' not in content,(route,'campus-specific wording')
+    general_content=re.sub(r'<section class="campus-visit.*?</section>','',content,flags=re.S)
+    assert '신촌' not in general_content and 'SINCHON' not in general_content,(route,'campus-specific branding outside the requested visit information')
     assert '사업자등록번호' not in p.footer and '신촌점' not in p.footer,(route,'removed footer')
     for src in p.assets:
         u=urlsplit(src)

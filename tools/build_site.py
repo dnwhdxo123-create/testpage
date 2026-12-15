@@ -7,6 +7,8 @@ from datetime import datetime, timezone, timedelta
 import json, re, shutil
 from xml.sax.saxutils import escape as xe
 from site_seo import SourceDates, excluded_route, public_articles, write_sitemap
+from curriculum_sections import build_curriculum_sections
+from visit_section import visit_section
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = 'https://koreaai-sinchon.com'
@@ -85,7 +87,7 @@ def manuscript_shelf():
 
 MENUS = [
  ('교육철학','/about/', [('우리가 다른 이유','/about/'),('교육 시스템','/about/#system'),('직무 중심 교육','/about/#career')]),
- ('교육과정','/courses/',[(c['name'],f'/courses/{c["slug"]}/') for c in COURSES]),
+ ('교육과정','/courses/',[(c['name'],f'/courses/{c["slug"]}/') for c in COURSES]+[('학습 로드맵','/#curriculum-roadmap')]),
  ('IT 인사이트','/insights/',[(v,f'/insights/{k}/') for k,v in CATEGORIES.items()]),
  ('교육 스토리','/stories/', [('수업 현장','/stories/#classroom'),('프로젝트 예시','/stories/#projects'),('수강생 이야기','/stories/#students')]),
  ('학원안내','/academy/', [('교육기관 소개','/academy/'),('교육시설 안내','/academy/#facilities'),('공지사항','/notices/'),('오시는 길','/location/')])
@@ -121,8 +123,11 @@ def page(path,title,desc,body,crumbs=None,extra_schema=None):
     html=f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>{e(title)} | STACKON. 스택온</title><meta name="description" content="{e(desc,quote=True)}"><link rel="canonical" href="{url}"><link rel="icon" type="image/svg+xml" href="/assets/stackon-mark.svg"><meta property="og:type" content="{'article' if extra_schema else 'website'}"><meta property="og:title" content="{e(title,quote=True)}"><meta property="og:description" content="{e(desc,quote=True)}"><meta property="og:url" content="{url}"><meta property="og:locale" content="ko_KR"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="/css/home.css?v={asset_version}"><link rel="stylesheet" href="/css/platform.css?v={asset_version}"><link rel="stylesheet" href="/css/hero-frame.css?v={asset_version}"><link rel="stylesheet" href="/css/editorial-shelf.css?v=20261215-9"><link rel="alternate" type="application/rss+xml" title="스택온 IT 인사이트" href="/rss.xml"><script type="application/ld+json">{schema}</script><script defer src="/js/home.js?v={asset_version}"></script>{guide_assets}{og_image}{consent_assets}{intake_script}{draft_script}<link rel="stylesheet" href="/css/readability.css?v=20261215-10"><script defer src="/js/platform.js?v={asset_version}"></script><link rel="stylesheet" href="/css/analytics.css?v=20261215-2"><script defer src="/js/analytics.js?v=20261215-1"></script></head><body class="{'home-page' if path=='/' else 'interior-page'}">{header()}<main id="main">{breadcrumb}{body}</main>{footer()}{analytics_ui}</body></html>'''
     html=html.replace('</head>','<link rel="stylesheet" href="/css/home-interactions.css?v=20261216-1"><script defer src="/js/home-interactions.js?v=20261216-1"></script></head>',1)
     html=html.replace('/css/hero-frame.css?v='+asset_version,'/css/hero-frame.css?v=20261216-1')
-    html=html.replace('</head>','<link rel="stylesheet" href="/css/portal-theme.css?v=20261216-4"><script defer src="/js/quick-actions.js?v=20261216-3"></script></head>',1)
+    html=html.replace('</head>','<link rel="stylesheet" href="/css/portal-theme.css?v=20261216-5"><script defer src="/js/quick-actions.js?v=20261216-3"></script></head>',1)
     html=html.replace('</body>',(ROOT/'site-source/quick-actions.html').read_text(encoding='utf-8')+'</body>',1)
+    if path=='/':
+        curriculum_assets='<link rel="stylesheet" href="/css/curriculum.css?v=20261216-3"><script defer src="/js/learning-demos.js?v=20261216-3"></script><script defer src="/js/curriculum.js?v=20261216-3"></script>'
+        html=html.replace('<link rel="stylesheet" href="/css/portal-theme.css',curriculum_assets+'<link rel="stylesheet" href="/css/portal-theme.css',1)
     if noindex:
         html=html.replace('<head>','<head><meta name="robots" content="noindex, follow">',1)
     if INTAKE_ENABLED:
@@ -144,11 +149,12 @@ problem_cards=''.join(f'<article class="problem-card" role="group" aria-roledesc
 problem_carousel='<div class="learning-carousel" role="region" aria-roledescription="캐러셀" aria-label="학습 고민 안내"><div class="learning-carousel-viewport" id="learning-concerns"><div class="learning-carousel-track">'+problem_cards+'</div></div><div class="learning-carousel-controls" hidden><div class="learning-carousel-dots" aria-label="슬라이드 페이지 선택"></div><div class="learning-carousel-navigation"><button type="button" data-carousel-prev aria-label="이전 고민 보기" aria-controls="learning-concerns">‹</button><p>학습 고민 <b data-carousel-current>1</b><span aria-hidden="true"> / </span><span data-carousel-total>2</span></p><button type="button" data-carousel-next aria-label="다음 고민 보기" aria-controls="learning-concerns">›</button></div><button class="learning-carousel-toggle" type="button" data-carousel-toggle aria-label="자동 넘김 일시정지" aria-pressed="false"><span aria-hidden="true">Ⅱ</span></button></div><p class="carousel-announcement" aria-live="polite" aria-atomic="true"></p></div>'
 home=hero+manuscript_shelf()+f'<section class="section-block problem-section"><div class="content-wrap">{intro("LEARNING, RECONNECTED","열심히 공부했는데,<br>왜 다음 단계가 막막할까요?",center=True)}{problem_carousel}</div></section>'
 home+=f'<section class="section-block soft-blue"><div class="content-wrap">{intro("OUR PHILOSOPHY","그래서 우리는,<br>교육의 방식부터 다르게 설계합니다.","강의의 개수보다 학습의 연결을 중요하게 생각합니다.")}{philosophy_blocks()}{link("교육철학 자세히 보기","/about/","secondary-button")}</div></section>'
-home+=f'<section class="section-block"><div class="content-wrap">{intro("FIND YOUR DIRECTION","당신이 선택할 수 있는 IT 커리어","나의 출발점과 목표에 맞춰 관심 있는 분야부터 살펴보세요.")}{course_cards()}</div></section>'
+career_section,practice_section,roadmap_section=build_curriculum_sections(ROOT)
+home+=career_section+practice_section+roadmap_section
 home+=cta('개인의 목표는 다르기에,<br>교육의 시작점도 달라야 합니다.')
 home+=f'<section class="section-block"><div class="content-wrap">{intro("LEARNING IN ACTION","우리가 교육하는 방식,<br>그리고 만들어가는 변화.") }<div class="story-home-grid"><a class="classroom-card reveal" href="/stories/#classroom"><img src="{PHOTO}" width="900" height="600" loading="lazy" alt="네이버 플레이스에 등록된 스택온 강의실"><div><span>CLASSROOM</span><h3>배움이 시작되는 공간</h3><p>교육 공간 교육 공간을 확인해보세요.</p></div></a><a class="project-story-card reveal" href="/stories/#projects">{visual("web")}<div><span>PROJECT EXPERIENCE</span><h3>배운 기술이 결과물이 되는 과정</h3><p>웹서비스, 데이터 분석, 인프라 실습 예시.</p></div></a></div></div></section>'
 home+=f'<section class="section-block soft-gray"><div class="content-wrap"><div class="section-title-row">{intro("IT INSIGHT","변화하는 기술을 이해하고,<br>앞으로의 커리어를 준비합니다.")}{link("전체 글 보기","/insights/","secondary-button")}</div>{article_cards(ARTICLES[:3])}</div></section>'
-home+=f'<section class="section-block"><div class="content-wrap">{intro("YOUR FIRST VISIT","당신의 첫 시작을 함께합니다.","교육기관 방문 및 상담 안내",True)}<div class="visit-pair"><article><span>지점별 교육 공간</span><h3>스택온</h3><p>희망 지역에 맞는 교육 공간과<br>방문 일정을 확인해주세요.</p>{link("오시는 길 확인하기","/location/","secondary-button")}</article><article><span>학습 방향부터 방문 일정까지</span><h3>나에게 필요한 교육을 함께</h3><p>관심 분야와 목표를 정리해<br>교육 공간에 문의해보세요.</p>{link("문의 남기기","/consultation/","primary-button")}</article></div></div></section>'
+home+=visit_section(PHOTO)
 page('/','기술을 쌓다. 가능성을 넓히다.','스택온. 최신 기술, 질문과 피드백, 연결된 학습과 프로젝트로 IT 학습의 다음 단계를 설계합니다.',home)
 
 about=pagehero('WHY WE TEACH','질문에서 이해로,<br>이해에서 실력으로.','기술을 배우는 시간을 넘어, 배운 내용을 설명하고 직접 활용하는 경험을 중요하게 생각합니다.')
