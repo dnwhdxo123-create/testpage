@@ -86,3 +86,10 @@
 - lastmod는 글 자체의 JSON 변경 이력과 원고 템플릿·공통 생성기 변경 이력으로 계산합니다. 단순 빌드/체크아웃 시각으로 매번 변경하지 않습니다. Git 기록이 없는 로컬 실행은 원고의 modified 또는 date를 사용합니다. 일반 안내 페이지에는 추정 수정일을 넣지 않습니다.
 - tools/prepare_pages.py는 현재 생성 목록에 있는 HTML과 assets/css/js/demos만 배포합니다. 삭제된 글의 오래된 HTML, backend, content, tools, site-source, backups는 배포 파일에 넣지 않습니다. 저장소에는 소스를 유지합니다.
 - 검증: python tools/build_site.py → python tools/check_site.py → python tools/check_seo.py → python tools/prepare_pages.py → python tools/check_seo.py --artifact _site . 발행/수정/비공개/삭제 테스트는 임시 복사본에서 실행합니다.
+
+## 메인 인터랙션
+
+- site-source/hero.html의 큰 버튼은 /consultation/으로 연결되는 문의 남기기입니다.
+- css/home-interactions.css와 js/home-interactions.js는 학습 고민 캐러셀과 교육철학 행 효과를 담당합니다. 데스크톱 2개/모바일 1개씩 4.5초 간격으로 순환하며 이전·다음·페이지·일시정지 버튼과 터치 스와이프를 지원합니다.
+- 마우스 호버·키보드 탐색·터치·다른 탭 전환·화면 밖에서는 자동 넘김이 멈춥니다. 동작 줄이기 설정에서는 자동 넘김과 장식 전환을 끕니다. JS가 없어도 네 가지 고민은 그리드로 읽을 수 있습니다.
+- 공유 상담 배너는 문의 남기기 버튼 한 개를 표시합니다. 문의 페이지의 별도 직접 상담 링크는 유지합니다.

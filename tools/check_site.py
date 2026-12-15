@@ -2,7 +2,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from collections import Counter
 from urllib.parse import urlsplit
-import json, xml.etree.ElementTree as ET
+import json, re, xml.etree.ElementTree as ET
 from site_seo import public_articles
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -119,3 +119,14 @@ if 'python-data-analysis-machine-learning' in available_slugs:
     assert 'data-guide-prose' in feature and 'learn-project' in feature
     assert '가상 예시' in feature
 print('PASS: published manuscripts populate the homepage; unpublished/deleted items are omitted.')
+
+assert 'class="hero-inquiry-button" href="/consultation/"' in home
+assert '카카오톡으로 교육 상담하기' not in home
+assert 'class="learning-carousel"' in home and home.count('class="problem-card"')==4
+assert 'data-carousel-prev' in home and 'data-carousel-next' in home and 'data-carousel-toggle' in home
+for route in manifest['pages']:
+    path=ROOT/('index.html' if route=='/' else route.strip('/')+'/index.html')
+    content=path.read_text(encoding='utf-8')
+    for band in re.findall(r'<section class="consult-band">.*?</section>',content):
+        assert '카카오톡 상담' not in band and '문의 남기기' in band
+print('PASS: hero opens the inquiry form; concerns carousel has four cards and controls; shared consultation banners show a single inquiry action.')
