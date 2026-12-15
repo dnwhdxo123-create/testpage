@@ -41,7 +41,9 @@ for route in manifest['pages']:
     assert p.canon==['https://koreaai-sinchon.com'+route],(route,'canonical')
     assert p.description and p.scripts,(route,'metadata')
     assert len(p.main_text)>40,(route,'missing static body')
-    assert all(old not in content for old in ['코리아AI아카데미','넥스트빌드','NEXT BUILD']),(route,'old brand')
+    assert all(old not in content for old in ['넥스트빌드','NEXT BUILD']),(route,'old brand')
+    site_header=re.search(r'<header class="site-header.*?</header>',content,re.S).group(0)
+    assert '코리아AI아카데미' not in site_header,(route,'physical institution name is separate from site branding')
     assert 'STACKON.' in content,(route,'missing brand')
     general_content=re.sub(r'<section class="campus-visit.*?</section>','',content,flags=re.S)
     assert '신촌' not in general_content and 'SINCHON' not in general_content,(route,'campus-specific branding outside the requested visit information')
@@ -98,8 +100,11 @@ for route in manifest['pages']:
     html=(ROOT/('index.html' if route=='/' else route.strip('/')+'/index.html')).read_text(encoding='utf-8')
     assert html.count('/js/analytics.js?')==1
     assert html.count('id="analytics-choice"')==1
-    assert 'data-analytics-settings' in html
+    assert '/privacy/' in html
 assert 'id="analytics"' in (ROOT/'privacy/index.html').read_text(encoding='utf-8')
+assert 'data-analytics-settings' in (ROOT/'privacy/index.html').read_text(encoding='utf-8')
+for route,p in parsers.items():
+    assert 'RSS' not in p.footer and '방문 통계 설정' not in p.footer,(route,'removed footer controls')
 print('PASS: GA4 choice controls on every page with a linked privacy notice.')
 
 assert 'id="consult-date"' not in consult and 'id="consult-note"' not in consult
