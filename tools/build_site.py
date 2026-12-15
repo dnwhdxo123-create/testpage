@@ -9,6 +9,7 @@ from xml.sax.saxutils import escape as xe
 from site_seo import SourceDates, excluded_route, public_articles, write_sitemap
 from curriculum_sections import build_curriculum_sections
 from visit_section import visit_section
+from article_media import article_cover, article_toc, live_example
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = 'https://koreaai-sinchon.com'
@@ -128,6 +129,9 @@ def page(path,title,desc,body,crumbs=None,extra_schema=None):
     if path=='/':
         curriculum_assets='<link rel="stylesheet" href="/css/curriculum.css?v=20261216-3"><script defer src="/js/learning-demos.js?v=20261216-3"></script><script defer src="/js/curriculum.js?v=20261216-3"></script>'
         html=html.replace('<link rel="stylesheet" href="/css/portal-theme.css',curriculum_assets+'<link rel="stylesheet" href="/css/portal-theme.css',1)
+    if article:
+        media_assets='<link rel="stylesheet" href="/css/article-rich.css?v=20261216-6"><script defer src="/js/learning-demos.js?v=20261216-3"></script><script defer src="/js/article-rich.js?v=20261216-6"></script>'
+        html=html.replace('<link rel="stylesheet" href="/css/portal-theme.css',media_assets+'<link rel="stylesheet" href="/css/portal-theme.css',1)
     if noindex:
         html=html.replace('<head>','<head><meta name="robots" content="noindex, follow">',1)
     if INTAKE_ENABLED:
@@ -187,13 +191,16 @@ for k,n in CATEGORIES.items(): page('/insights/'+k+'/',n+' 인사이트',n+' 분
 for a in ARTICLES:
     url=art_url(a); c=COURSE_MAP[a['course']]; guide=a.get('format')=='data-guide'
     modified=ARTICLE_DATES[url]
-    variant=' editorial-data-guide' if guide else ''
-    body=f'<article class="editorial{variant}"><header class="article-header content-wrap">{label(CATEGORIES[a["category"]])}<h1>{e(a["title"])}</h1><p>{e(a["description"])}</p><div class="article-meta">교육 인사이트 · 스택온<br>작성 {a["date"]} · 최종 수정 {modified[:10]}</div></header><div class="article-reading">'
+    variant=' editorial-rich'+(' editorial-data-guide' if guide else '')
+    body=f'<div class="article-reading-progress" role="progressbar" aria-label="글 읽기 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><article class="editorial{variant}"><header class="article-header content-wrap">{label(CATEGORIES[a["category"]])}<h1>{e(a["title"])}</h1><p>{e(a["description"])}</p><div class="article-meta">교육 인사이트 · 스택온<br>작성 {a["date"]} · 최종 수정 {modified[:10]}</div></header>'+article_cover(a)+'<div class="article-reading">'
     if guide:
         body+=(ROOT/'site-source'/a['template']).read_text(encoding='utf-8')
     else:
-        body+=f'<aside class="quick-answer"><h2>먼저, 핵심만 살펴보면</h2><p>{e(a["answer"])}</p></aside>'
-        body+=''.join(f'<section id="part-{i+1}"><h2>{e(t)}</h2><p>{e(p)}</p></section>' for i,(t,p) in enumerate(a['sections']))
+        body+=article_toc(a)+f'<aside class="quick-answer"><h2>먼저, 핵심만 살펴보면</h2><p>{e(a["answer"])}</p></aside>'
+        for i,(t,p) in enumerate(a['sections']):
+            body+=f'<section id="part-{i+1}"><h2>{e(t)}</h2><p>{e(p)}</p></section>'
+            if i==1 and a['visual'] in ['web','data','cloud']:
+                body+=live_example(a['visual'])
     body+='<section class="article-faq"><h2>함께 궁금해하는 질문</h2>'+''.join(f'<details><summary>{e(q)}</summary><p>{e(ans)}</p></details>' for q,ans in a['faq'])+'</section>'
     if a['sources']: body+='<aside class="article-sources"><h2>더 확인할 수 있는 공식 자료</h2><ul>'+''.join(f'<li><a href="{e(u)}" target="_blank" rel="noopener noreferrer">{e(t)}</a></li>' for t,u in a['sources'])+'</ul><p>공식 문서는 기술 개념을 확인하는 참고 자료입니다. 학습 방향에 대한 설명은 교육 관점의 제안입니다.</p></aside>'
     if not guide:

@@ -77,7 +77,7 @@ class SourceDates:
         if oldest_equal:
             candidates.append(self.git('show', '-s', '--format=%cI', oldest_equal))
         # Template and shared generator changes can also change the article.
-        dependencies = ['tools/build_site.py']
+        dependencies = ['tools/build_site.py', 'tools/article_media.py']
         if article.get('template'):
             dependencies.append('site-source/' + article['template'])
         changed = self.git('log', '-1', '--format=%cI', '--', *dependencies)

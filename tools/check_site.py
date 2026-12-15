@@ -16,6 +16,8 @@ class Parse(HTMLParser):
         if tag=='h1':self.h1+=1
         if tag=='a':self.links.append(a.get('href',''))
         if tag=='script' and 'src' in a:self.assets.append(a['src'])
+        if tag in ['img','iframe','source'] and 'src' in a:self.assets.append(a['src'])
+        if tag=='video' and 'poster' in a:self.assets.append(a['poster'])
         if tag=='script' and a.get('type')=='application/ld+json':self.json=True; self.buffer=''
         if tag=='meta' and a.get('name')=='description':self.description=bool(a.get('content'))
         if tag=='link' and a.get('rel')=='canonical':self.canon.append(a['href'])
@@ -43,7 +45,7 @@ for route in manifest['pages']:
     assert len(p.main_text)>40,(route,'missing static body')
     assert all(old not in content for old in ['넥스트빌드','NEXT BUILD']),(route,'old brand')
     site_header=re.search(r'<header class="site-header.*?</header>',content,re.S).group(0)
-    assert '코리아AI아카데미' not in site_header,(route,'physical institution name is separate from site branding')
+    assert '코리아AI아카데미' not in site_header,(route,'site header retains STACKON branding; physical classrooms have their proper institution name')
     assert 'STACKON.' in content,(route,'missing brand')
     general_content=re.sub(r'<section class="campus-visit.*?</section>','',content,flags=re.S)
     assert '신촌' not in general_content and 'SINCHON' not in general_content,(route,'campus-specific branding outside the requested visit information')
@@ -59,6 +61,9 @@ for route,p in parsers.items():
         dest=u.path or route
         if dest=='/academy.html':continue
         if dest in ['/rss.xml','/sitemap.xml']:assert (ROOT/dest[1:]).is_file();continue
+        if dest.startswith('/assets/'):
+            assert (ROOT/dest.lstrip('/')).is_file(),(route,'missing linked media',dest)
+            continue
         assert dest in parsers,(route,'broken route',dest)
         if u.fragment:assert u.fragment in parsers[dest].ids,(route,'missing fragment',dest,u.fragment)
 
@@ -118,7 +123,7 @@ print('PASS: header inquiry label is consistent across all pages.')
 first_article='/insights/data-analysis/python-data-analysis-machine-learning/'
 if 'python-data-analysis-machine-learning' in available_slugs:
     if 'python-data-analysis-machine-learning' in shelf['article_slugs'][:10]:
-        assert first_article in home and '/assets/articles/python-data-path.svg' in home
+        assert first_article in home and '/assets/articles/data-workbench-cover.png' in home
     feature=(ROOT/first_article.strip('/')/'index.html').read_text(encoding='utf-8')
     assert feature.count('role="tab"')==5 and feature.count('role="tabpanel"')==5
     assert '/css/data-guide.css?' in feature and '/js/data-guide.js?' in feature

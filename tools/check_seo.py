@@ -66,7 +66,7 @@ def check_source_dates():
         ('show', 'c2:content/articles.json'): json.dumps([a, b_old]),
         ('show', 'c1:content/articles.json'): json.dumps([a_old, b_old]),
         ('show', '-s', '--format=%cI', 'c2'): '2026-01-02T10:00:00+09:00',
-        ('log', '-1', '--format=%cI', '--', 'tools/build_site.py'): '2026-01-01T10:00:00+09:00',
+        ('log', '-1', '--format=%cI', '--', 'tools/build_site.py', 'tools/article_media.py'): '2026-01-01T10:00:00+09:00',
     }
     class History(SourceDates):
         def git(self, *args):

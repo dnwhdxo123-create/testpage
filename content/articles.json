@@ -9,8 +9,8 @@
     "date": "2026-12-15",
     "format": "data-guide",
     "template": "python-data-guide.html",
-    "thumbnail": "/assets/articles/python-data-path.svg",
-    "thumbnail_alt": "파이썬 코드와 데이터 차트가 연결되는 데이터 분석 학습 흐름",
+    "thumbnail": "/assets/articles/data-workbench-cover.png",
+    "thumbnail_alt": "파이썬과 SQL, 데이터 시각화의 연결을 보여주는 교육용 분석 화면",
     "answer": "파이썬으로 작은 값을 다루는 연습부터 시작해 SQL로 데이터를 찾고, Pandas와 차트로 정리·해석한 뒤 머신러닝과 프로젝트로 연결해보세요. 기술 이름보다 각 단계에서 직접 만들고 설명할 수 있는 결과물이 중요합니다.",
     "sections": [],
     "faq": [
