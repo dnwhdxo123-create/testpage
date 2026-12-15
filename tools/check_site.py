@@ -3,6 +3,7 @@ from html.parser import HTMLParser
 from collections import Counter
 from urllib.parse import urlsplit
 import json, xml.etree.ElementTree as ET
+from site_seo import public_articles
 
 ROOT=Path(__file__).resolve().parents[1]
 manifest=json.loads((ROOT/'build-manifest.json').read_text(encoding='utf-8'))
@@ -60,9 +61,9 @@ for route,p in parsers.items():
 
 ns={'sm':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 sitemap=ET.parse(ROOT/'sitemap.xml')
-assert len(sitemap.findall('sm:url',ns))==len(parsers)
+assert len(sitemap.findall('sm:url',ns))==len(manifest['indexable_pages'])
 feed=ET.parse(ROOT/'rss.xml')
-articles=json.loads((ROOT/'content/articles.json').read_text(encoding='utf-8'))
+articles=public_articles(json.loads((ROOT/'content/articles.json').read_text(encoding='utf-8')))
 assert len(feed.findall('./channel/item'))==len(articles)
 for a in articles:
     route=f'/insights/{a["category"]}/{a["slug"]}/'
@@ -74,7 +75,8 @@ for a in articles:
 print(f'PASS: {len(parsers)} static pages; local links/fragments/assets, single H1, metadata/JSON-LD, renamed brand, removed footer, {len(articles)} complete articles, sitemap and RSS.')
 home=(ROOT/'index.html').read_text(encoding='utf-8')
 shelf=json.loads((ROOT/'content/home-shelf.json').read_text(encoding='utf-8'))
-assert home.count('class="manuscript-placeholder"')==10-min(10,len(shelf['article_slugs']))
+available_slugs={a['slug'] for a in articles}
+assert home.count('class="manuscript-placeholder"')==10-sum(slug in available_slugs for slug in shelf['article_slugs'][:10])
 assert 'id="latest-guides"' in home
 assert home.index('class="stackon-hero"') < home.index('id="latest-guides"') < home.index('class="section-block problem-section"')
 assert '<h2 id="manuscript-title">교육 인사이트</h2>' in home
@@ -108,11 +110,12 @@ for route in manifest['pages']:
 print('PASS: header inquiry label is consistent across all pages.')
 
 first_article='/insights/data-analysis/python-data-analysis-machine-learning/'
-assert shelf['article_slugs'][0]=='python-data-analysis-machine-learning'
-assert first_article in home and '/assets/articles/python-data-path.svg' in home
-feature=(ROOT/first_article.strip('/')/'index.html').read_text(encoding='utf-8')
-assert feature.count('role="tab"')==5 and feature.count('role="tabpanel"')==5
-assert '/css/data-guide.css?' in feature and '/js/data-guide.js?' in feature
-assert 'data-guide-prose' in feature and 'learn-project' in feature
-assert '가상 예시' in feature
-print('PASS: first manuscript published with a thumbnail, five accessible learning panels and a complete readable article.')
+if 'python-data-analysis-machine-learning' in available_slugs:
+    if 'python-data-analysis-machine-learning' in shelf['article_slugs'][:10]:
+        assert first_article in home and '/assets/articles/python-data-path.svg' in home
+    feature=(ROOT/first_article.strip('/')/'index.html').read_text(encoding='utf-8')
+    assert feature.count('role="tab"')==5 and feature.count('role="tabpanel"')==5
+    assert '/css/data-guide.css?' in feature and '/js/data-guide.js?' in feature
+    assert 'data-guide-prose' in feature and 'learn-project' in feature
+    assert '가상 예시' in feature
+print('PASS: published manuscripts populate the homepage; unpublished/deleted items are omitted.')

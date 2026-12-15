@@ -1,3 +1,13 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /test/
+Disallow: /tests/
+Disallow: /demos/
+Disallow: /backups/
+Disallow: /backend/
+Disallow: /tools/
+Disallow: /site-source/
+Disallow: /content/
 Sitemap: https://koreaai-sinchon.com/sitemap.xml

@@ -1,0 +1,10 @@
+{
+  "excluded_routes": [
+    "/academy/fees/",
+    "/stories/fullstack-project/",
+    "/stories/data-project/",
+    "/stories/cloud-project/"
+  ],
+  "excluded_prefixes": ["/admin/", "/private/", "/test/", "/tests/", "/demos/", "/backups/"],
+  "source_directories": ["/backend/", "/tools/", "/site-source/", "/content/"]
+}

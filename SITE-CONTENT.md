@@ -74,3 +74,15 @@
 - 상담 접수 시트 B열 `전송시간`은 서버가 문의를 받은 날짜와 시각입니다. 한국시간(Asia/Seoul), yyyy-mm-dd hh:mm:ss 형식이며 기존 문의의 시각도 그대로 유지합니다.
 - `backend/consultation.gs`의 초기화 설정과 비공개 Apps Script 버전 3에 같은 열 이름·190px 너비·설명 메모를 적용했습니다.
 - `css/readability.css`는 교육 원고·학습 지도·문의 입력란에 Pretendard를 명시하고 작은 설명 글씨와 줄 간격을 보완합니다.
+
+## 자동 배포와 사이트맵
+
+- `.github/workflows/pages.yml`은 main에 커밋할 때 페이지 생성 → 검증 → 공개 파일만 묶기 → GitHub Pages 배포를 수행합니다. 수동 실행도 가능합니다. Pages의 Source는 GitHub Actions로 설정합니다.
+- 사이트맵 제출 주소: https://koreaai-sinchon.com/sitemap.xml . 루트 robots.txt에도 같은 주소를 기재합니다.
+- 새 글은 content/articles.json에 추가하고 main에 저장합니다. status를 생략하거나 published로 설정하면 공개되고, draft/private는 생성·RSS·사이트맵에서 빠집니다. 삭제는 해당 항목을 제거합니다. 별도 사이트맵 편집은 필요하지 않습니다.
+- 선택된 홈 원고가 삭제되거나 비공개가 되면 홈 카드도 제거됩니다. 홈 카드를 지정하려면 content/home-shelf.json의 article_slugs를 편집합니다.
+- indexable: false는 공개 글을 유지하면서 noindex와 사이트맵 제외를 적용합니다. 추가 제외 경로는 content/seo.json에서 관리합니다. 빈 카테고리는 자동 제외되며 글이 생기면 다시 포함됩니다.
+- 사이트맵에는 HTTPS 운영 도메인의 정규 URL 한 개만 포함합니다. 관리자/비공개/테스트/데모/백업 경로, 준비 중인 교습비 페이지와 교육용 시연 상세 페이지는 제외합니다. 이전 academy.html은 유지하면서 noindex를 적용합니다.
+- lastmod는 글 자체의 JSON 변경 이력과 원고 템플릿·공통 생성기 변경 이력으로 계산합니다. 단순 빌드/체크아웃 시각으로 매번 변경하지 않습니다. Git 기록이 없는 로컬 실행은 원고의 modified 또는 date를 사용합니다. 일반 안내 페이지에는 추정 수정일을 넣지 않습니다.
+- tools/prepare_pages.py는 현재 생성 목록에 있는 HTML과 assets/css/js/demos만 배포합니다. 삭제된 글의 오래된 HTML, backend, content, tools, site-source, backups는 배포 파일에 넣지 않습니다. 저장소에는 소스를 유지합니다.
+- 검증: python tools/build_site.py → python tools/check_site.py → python tools/check_seo.py → python tools/prepare_pages.py → python tools/check_seo.py --artifact _site . 발행/수정/비공개/삭제 테스트는 임시 복사본에서 실행합니다.

@@ -6,6 +6,7 @@ from email.utils import format_datetime
 from datetime import datetime, timezone, timedelta
 import json, re, shutil
 from xml.sax.saxutils import escape as xe
+from site_seo import SourceDates, excluded_route, public_articles, write_sitemap
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = 'https://koreaai-sinchon.com'
@@ -13,7 +14,8 @@ DATE = '2026-12-15'
 VERSION = '20261214-8'
 KAKAO = 'https://open.kakao.com/o/sD28nP0h'
 PHOTO = 'https://ldb-phinf.pstatic.net/20190907_116/1567836397905e9Fhg_JPEG/1mLR3jFTRXXKLYyqhCiCJyOl.jpg'
-ARTICLES = json.loads((ROOT/'content/articles.json').read_text(encoding='utf-8'))
+ARTICLES = public_articles(json.loads((ROOT/'content/articles.json').read_text(encoding='utf-8')))
+SEO = json.loads((ROOT/'content/seo.json').read_text(encoding='utf-8'))
 CATEGORIES = {'technology':'IT 기술 트렌드','programming':'프로그래밍','ai-vibe-coding':'AI·바이브코딩','web-development':'웹 개발','data-analysis':'데이터·머신러닝','cloud-security':'클라우드·정보보안','certification':'IT 자격증','career':'취업·커리어'}
 COURSES = [
  dict(slug='python-vibe-coding',name='파이썬·바이브코딩',en='PYTHON & AI DEVELOPMENT',title='AI와 함께 만드는<br>나의 첫 번째 프로그램',desc='프로그래밍의 첫걸음부터 AI 활용 개발까지. 코드를 이해하고 직접 구현하는 경험으로 연결합니다.',tags=['Python','Claude','Streamlit','GitHub'],audience=['코딩을 처음 시작하고 싶은 분','AI를 활용해 직접 프로그램을 만들고 싶은 분','문법 공부 이후의 학습 방향이 궁금한 분'],steps=['프로그래밍 기초','데이터 활용과 문제 해결','AI 협업 개발','나만의 프로젝트'],output='입력과 처리 흐름을 갖춘 작은 웹앱이나 개인용 도구',jobs='프로그래밍 입문 · AI 활용 개발 · 데이터 분석 연계',visual='python',note='세부 편성과 개설 일정은 상담 시 확인해주세요.'),
@@ -35,6 +37,9 @@ def intro(kicker,title,desc='',center=False):
 def cta(title='당신의 목표에 맞는 학습 방향을<br>함께 설계합니다.',desc='현재 학습 수준부터 관심 분야까지, 가까운 교육 공간에서 편하게 이야기 나눠보세요.'):
     return f'<section class="consult-band"><div class="content-wrap"><div>{label("YOUR NEXT STEP")}<h2>{title}</h2><p>{desc}</p></div><div>{link("문의 남기기","/consultation/","primary-button")}{link("카카오톡 상담",KAKAO,"secondary-button")}</div></div></section>'
 def art_url(a): return f'/insights/{a["category"]}/{a["slug"]}/'
+
+source_dates = SourceDates(ROOT)
+ARTICLE_DATES = {art_url(a): source_dates.article(a) for a in ARTICLES}
 
 def visual(kind, compact=False):
     cls='tech-visual '+kind+(' compact' if compact else '')
@@ -67,7 +72,7 @@ def manuscript_shelf():
     selected=[]
     for slug in config['article_slugs'][:10]:
         article=next((a for a in ARTICLES if a['slug']==slug),None)
-        if article is None: raise ValueError('Unknown homepage manuscript: '+slug)
+        if article is None: continue  # Deleted/unpublished manuscripts leave an empty slot.
         selected.append(article)
     cards=[]
     for a in selected:
@@ -96,6 +101,8 @@ def page(path,title,desc,body,crumbs=None,extra_schema=None):
     url=DOMAIN+path
     analytics_ui=(ROOT/'site-source/analytics-ui.html').read_text(encoding='utf-8')
     article=next((item for item in ARTICLES if art_url(item)==path),None)
+    empty_category=path in [f'/insights/{k}/' for k in CATEGORIES] and not any(path==f'/insights/{a["category"]}/' for a in ARTICLES)
+    noindex=excluded_route(path,SEO) or empty_category or (article and article.get('indexable') is False)
     guide_assets='<link rel="stylesheet" href="/css/data-guide.css?v=20261215-9"><script defer src="/js/data-guide.js?v=20261215-9"></script>' if article and article.get('format')=='data-guide' else ''
     og_image=f'<meta property="og:image" content="{DOMAIN+article["thumbnail"]}">' if article and article.get('thumbnail') else ''
     asset_version='20261215-8' if path in ['/consultation/','/privacy/'] else VERSION
@@ -112,6 +119,8 @@ def page(path,title,desc,body,crumbs=None,extra_schema=None):
     if extra_schema: graph+=extra_schema
     schema=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('</','<\\/')
     html=f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>{e(title)} | STACKON. 스택온</title><meta name="description" content="{e(desc,quote=True)}"><link rel="canonical" href="{url}"><link rel="icon" type="image/svg+xml" href="/assets/stackon-mark.svg"><meta property="og:type" content="{'article' if extra_schema else 'website'}"><meta property="og:title" content="{e(title,quote=True)}"><meta property="og:description" content="{e(desc,quote=True)}"><meta property="og:url" content="{url}"><meta property="og:locale" content="ko_KR"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="/css/home.css?v={asset_version}"><link rel="stylesheet" href="/css/platform.css?v={asset_version}"><link rel="stylesheet" href="/css/hero-frame.css?v={asset_version}"><link rel="stylesheet" href="/css/editorial-shelf.css?v=20261215-9"><link rel="alternate" type="application/rss+xml" title="스택온 IT 인사이트" href="/rss.xml"><script type="application/ld+json">{schema}</script><script defer src="/js/home.js?v={asset_version}"></script>{guide_assets}{og_image}{consent_assets}{intake_script}{draft_script}<link rel="stylesheet" href="/css/readability.css?v=20261215-10"><script defer src="/js/platform.js?v={asset_version}"></script><link rel="stylesheet" href="/css/analytics.css?v=20261215-2"><script defer src="/js/analytics.js?v=20261215-1"></script></head><body class="{'home-page' if path=='/' else 'interior-page'}">{header()}<main id="main">{breadcrumb}{body}</main>{footer()}{analytics_ui}</body></html>'''
+    if noindex:
+        html=html.replace('<head>','<head><meta name="robots" content="noindex, follow">',1)
     if INTAKE_ENABLED:
         html=html.replace('홈페이지 양식에서 문의를 남길 수 있습니다. 접수 완료 안내를 확인해주세요.','홈페이지 상담 양식으로 접수할 수 있습니다. 접수 완료 안내를 확인하고, 방문 일정은 담당자와 별도로 확정해주세요.')
     html=html.replace('스택온','스택온').replace('스택온','스택온').replace('KOREA AI ACADEMY','STACKON.')
@@ -165,8 +174,9 @@ page('/insights/','IT 인사이트','코딩 학습, AI·바이브코딩, 웹 개
 for k,n in CATEGORIES.items(): page('/insights/'+k+'/',n+' 인사이트',n+' 분야의 학습 방향과 기술 이해를 위한 교육 인사이트입니다.',insights_body(k),[('IT 인사이트','/insights/'),(n,'/insights/'+k+'/')])
 for a in ARTICLES:
     url=art_url(a); c=COURSE_MAP[a['course']]; guide=a.get('format')=='data-guide'
+    modified=ARTICLE_DATES[url]
     variant=' editorial-data-guide' if guide else ''
-    body=f'<article class="editorial{variant}"><header class="article-header content-wrap">{label(CATEGORIES[a["category"]])}<h1>{e(a["title"])}</h1><p>{e(a["description"])}</p><div class="article-meta">교육 인사이트 · 스택온<br>작성 {a["date"]} · 최종 수정 {a["date"]}</div></header><div class="article-reading">'
+    body=f'<article class="editorial{variant}"><header class="article-header content-wrap">{label(CATEGORIES[a["category"]])}<h1>{e(a["title"])}</h1><p>{e(a["description"])}</p><div class="article-meta">교육 인사이트 · 스택온<br>작성 {a["date"]} · 최종 수정 {modified[:10]}</div></header><div class="article-reading">'
     if guide:
         body+=(ROOT/'site-source'/a['template']).read_text(encoding='utf-8')
     else:
@@ -179,7 +189,7 @@ for a in ARTICLES:
     body+='</div></article>'
     if not guide: body+=cta('혼자 공부하며<br>학습 방향을 고민하고 계신가요?')
     body+=f'<section class="section-block"><div class="content-wrap">{intro("KEEP READING","함께 읽으면 좋은 글")}{article_cards([x for x in ARTICLES if x!=a][:3])}</div></section>'
-    schema=[{'@type':'Article','headline':a['title'],'description':a['description'],'datePublished':a['date']+'T09:00:00+09:00','dateModified':a['date']+'T09:00:00+09:00','inLanguage':'ko-KR','mainEntityOfPage':DOMAIN+url,'author':{'@type':'Organization','name':'STACKON. 스택온'},'publisher':{'@id':DOMAIN+'/#academy'},'articleSection':CATEGORIES[a['category']]}]
+    schema=[{'@type':'Article','headline':a['title'],'description':a['description'],'datePublished':a['date']+'T09:00:00+09:00','dateModified':modified if 'T' in modified else modified+'T09:00:00+09:00','inLanguage':'ko-KR','mainEntityOfPage':DOMAIN+url,'author':{'@type':'Organization','name':'STACKON. 스택온'},'publisher':{'@id':DOMAIN+'/#academy'},'articleSection':CATEGORIES[a['category']]}]
     if a.get('thumbnail'): schema[0]['image']=DOMAIN+a['thumbnail']
     page(url,a['title'],a['description'],body,[('IT 인사이트','/insights/'),(CATEGORIES[a['category']],'/insights/'+a['category']+'/'),(a['title'],url)],schema)
 
@@ -214,12 +224,12 @@ page('/academy/fees/','교습비 등 안내','스택온 교육과정별 교습�
 
 page('/privacy/','개인정보 수집·이용 안내','스택온 교육 상담 정보의 보관과 이용, 선택 광고 유입 분석 동의에 대한 안내입니다.',pagehero('INFORMATION','개인정보 수집·이용 안내','상담 내용의 보관과 전달 방법을 확인해주세요.')+(ROOT/'site-source/consultation-connected-privacy.html').read_text(encoding='utf-8'),[('개인정보 안내','/privacy/')])
 
-urls=''.join(f'<url><loc>{xe(DOMAIN+p)}</loc><lastmod>{DATE}</lastmod></url>' for p in PAGES)
-(ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls+'</urlset>',encoding='utf-8')
-(ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n',encoding='utf-8')
+indexable_urls=write_sitemap(ROOT,PAGES,DOMAIN,ARTICLE_DATES)
+disallowed=list(dict.fromkeys(SEO['excluded_prefixes']+SEO['source_directories']))
+(ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\n'+''.join('Disallow: '+path+'\n' for path in disallowed)+'Sitemap: '+DOMAIN+'/sitemap.xml\n',encoding='utf-8')
 def rss_date(value):
     return format_datetime(datetime.fromisoformat(value).replace(hour=9,tzinfo=timezone(timedelta(hours=9))).astimezone(timezone.utc),usegmt=True)
 rss=''.join(f'<item><title>{xe(a["title"])}</title><link>{DOMAIN+art_url(a)}</link><guid isPermaLink="true">{DOMAIN+art_url(a)}</guid><description>{xe(a["description"])}</description><pubDate>{rss_date(a["date"])}</pubDate></item>' for a in ARTICLES)
 (ROOT/'rss.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>스택온 IT 인사이트</title><link>'+DOMAIN+'/insights/</link><description>IT 기술과 학습 방향을 연결하는 교육 인사이트</description><language>ko-KR</language>'+rss+'</channel></rss>',encoding='utf-8')
-(ROOT/'build-manifest.json').write_text(json.dumps({'date':DATE,'pages':list(PAGES)},ensure_ascii=False,indent=2),encoding='utf-8')
+(ROOT/'build-manifest.json').write_text(json.dumps({'date':DATE,'pages':list(PAGES),'indexable_pages':[url[len(DOMAIN):] for url in indexable_urls]},ensure_ascii=False,indent=2),encoding='utf-8')
 print(f'Built {len(PAGES)} pages, {len(ARTICLES)} articles, sitemap and RSS.')
